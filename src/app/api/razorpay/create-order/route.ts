@@ -9,6 +9,41 @@ import {
   roundToOneDecimal,
 } from "@/lib/pricing";
 
+function getOrderError(error: unknown): { message: string; status: number } {
+  if (error instanceof Error) {
+    return { message: error.message, status: 500 };
+  }
+
+  if (typeof error === "object" && error !== null) {
+    const details = error as {
+      statusCode?: unknown;
+      error?: { description?: unknown; code?: unknown };
+    };
+    const description =
+      typeof details.error?.description === "string"
+        ? details.error.description
+        : typeof details.error?.code === "string"
+          ? details.error.code
+          : null;
+    const status =
+      typeof details.statusCode === "number" &&
+      details.statusCode >= 400 &&
+      details.statusCode <= 599
+        ? details.statusCode
+        : 500;
+
+    if (description) {
+      return { message: `Razorpay: ${description}`, status };
+    }
+  }
+
+  console.error("Unexpected Razorpay order creation error:", error);
+  return {
+    message: "Unexpected error while creating the Razorpay order. Check the server logs.",
+    status: 500,
+  };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const user = await getActiveUser();
@@ -118,9 +153,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to create order" },
-      { status: 500 }
-    );
+    const failure = getOrderError(err);
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

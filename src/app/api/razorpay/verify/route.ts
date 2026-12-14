@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
       }
 
       const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-      const [order, payment] = await Promise.all([
+      const [order, fetchedPayment] = await Promise.all([
         razorpay.orders.fetch(orderId),
         razorpay.payments.fetch(paymentId),
       ]);
@@ -96,15 +96,33 @@ export async function POST(req: NextRequest) {
         order.currency !== "INR" ||
         String(order.notes?.user_id) !== user.id ||
         String(order.notes?.credits) !== String(credits) ||
-        String(order.notes?.pack_name) !== packName ||
-        payment.order_id !== orderId ||
-        payment.status !== "captured" ||
-        payment.amount !== order.amount ||
-        payment.currency !== "INR"
+        String(order.notes?.pack_name) !== packName
       ) {
         return NextResponse.json(
           { error: "Razorpay payment does not match this account and credit purchase." },
           { status: 400 }
+        );
+      }
+
+      if (
+        fetchedPayment.order_id !== orderId ||
+        fetchedPayment.amount !== order.amount ||
+        fetchedPayment.currency !== "INR"
+      ) {
+        return NextResponse.json(
+          { error: "Razorpay payment does not match this account and credit purchase." },
+          { status: 400 }
+        );
+      }
+
+      let payment = fetchedPayment;
+      if (payment.status === "authorized") {
+        payment = await razorpay.payments.capture(paymentId, order.amount, order.currency);
+      }
+      if (payment.status !== "captured") {
+        return NextResponse.json(
+          { error: `Razorpay payment is not captured (status: ${payment.status}). No credits were added.` },
+          { status: 402 }
         );
       }
     } else if (!orderId || !paymentId) {
