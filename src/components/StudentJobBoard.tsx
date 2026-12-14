@@ -1,0 +1,390 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Coins,
+  Filter,
+  MapPin,
+  Search,
+  Sparkles,
+} from "lucide-react";
+import {
+  formatBudgetBadge,
+  formatCredits,
+  formatRelativeTime,
+} from "@/lib/pricing";
+import type { StudentRequestPublic } from "@/lib/types";
+import { Avatar } from "./Avatar";
+import { StudentDetailModal } from "./StudentDetailModal";
+
+const POPULAR_SUBJECTS = [
+  "All",
+  "Python",
+  "DSA",
+  "Class 12 Physics",
+  "Calculus",
+  "Spoken English",
+  "Organic Chemistry",
+  "Class 10 Maths",
+  "IELTS",
+];
+
+export function StudentJobBoard({
+  initialRequests,
+}: {
+  initialRequests: StudentRequestPublic[];
+}) {
+  const [requests, setRequests] = useState<StudentRequestPublic[]>(initialRequests);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("All");
+  const [selectedMode, setSelectedMode] = useState("All");
+  const [selectedCity, setSelectedCity] = useState("All");
+  const [budgetRange, setBudgetRange] = useState("all");
+  const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
+
+  const cities = useMemo(() => {
+    const unique = Array.from(new Set(requests.map((r) => r.city))).sort();
+    return ["All", ...unique];
+  }, [requests]);
+
+  const filteredRequests = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return requests.filter((req) => {
+      if (selectedSubject !== "All") {
+        const matchSubj = req.subjects.some((s) =>
+          s.toLowerCase().includes(selectedSubject.toLowerCase())
+        );
+        if (!matchSubj) return false;
+      }
+
+      if (selectedMode === "Online" && req.mode !== "Online" && req.mode !== "Hybrid") {
+        return false;
+      }
+      if (
+        selectedMode === "In-Person" &&
+        req.mode !== "In-Person" &&
+        req.mode !== "Hybrid"
+      ) {
+        return false;
+      }
+
+      if (selectedCity !== "All" && req.city.toLowerCase() !== selectedCity.toLowerCase()) {
+        return false;
+      }
+
+      if (budgetRange === "under-400") {
+        if (!(req.budget_frequency === "Per Hour" && req.budget_amount < 400)) return false;
+      } else if (budgetRange === "400-800") {
+        if (
+          !(
+            req.budget_frequency === "Per Hour" &&
+            req.budget_amount >= 400 &&
+            req.budget_amount <= 800
+          )
+        ) {
+          return false;
+        }
+      } else if (budgetRange === "monthly-project") {
+        if (req.budget_frequency === "Per Hour") return false;
+      }
+
+      if (q) {
+        const hay = [
+          req.headline,
+          req.description,
+          req.student_display_name,
+          req.city,
+          req.subjects.join(" "),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      return true;
+    });
+  }, [requests, searchQuery, selectedSubject, selectedMode, selectedCity, budgetRange]);
+
+  const activeRequest = useMemo(
+    () => requests.find((r) => r.id === activeRequestId) ?? null,
+    [requests, activeRequestId]
+  );
+
+  function handleContactUnlocked(
+    requestId: string,
+    contact: { full_name: string; phone: string; email: string }
+  ) {
+    setRequests((prev) =>
+      prev.map((item) =>
+        item.id === requestId
+          ? { ...item, is_unlocked: true, unlocked_contact: contact }
+          : item
+      )
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
+      {/* Editorial Hero Banner */}
+      <section className="rounded-[8px] border border-[#E5E7EB] bg-white p-6 sm:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-semibold text-[#475569]">
+              <Sparkles className="h-3.5 w-3.5 text-[#D97706]" />
+              Live Student Job Board
+            </span>
+            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#1E293B] tracking-tight">
+              Connect directly with students actively looking for tutors.
+            </h1>
+            <p className="mt-2 text-base text-[#475569] leading-relaxed">
+              Browse verified learning requirements across coding, school boards, competitive
+              exams, and languages. Unlock direct phone & WhatsApp contacts only for leads
+              that fit your expertise.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/post-requirement"
+              className="inline-flex items-center gap-2 rounded-[6px] bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] transition-colors"
+            >
+              Post a Requirement
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/tutors"
+              className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#1E293B] hover:bg-[#FAF9F6] transition-colors"
+            >
+              Browse Tutors
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Search & Filter Bar */}
+      <section className="mt-6 rounded-[8px] border border-[#E5E7EB] bg-white p-4 sm:p-5">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          {/* Search Input */}
+          <div className="md:col-span-5 relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#475569]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search subject, topic, or city (e.g. DSA, Bengaluru)..."
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#1E293B] placeholder:text-[#475569]/70 focus:border-[#D97706] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          {/* Mode Filter */}
+          <div className="md:col-span-2">
+            <select
+              value={selectedMode}
+              onChange={(e) => setSelectedMode(e.target.value)}
+              aria-label="Filter by mode"
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            >
+              <option value="All">All Modes</option>
+              <option value="Online">Online</option>
+              <option value="In-Person">In-Person</option>
+            </select>
+          </div>
+
+          {/* City / Location Filter */}
+          <div className="md:col-span-2">
+            <select
+              value={selectedCity}
+              onChange={(e) => setSelectedCity(e.target.value)}
+              aria-label="Filter by city"
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            >
+              {cities.map((c) => (
+                <option key={c} value={c}>
+                  {c === "All" ? "All Locations" : c}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Budget Range Filter */}
+          <div className="md:col-span-3">
+            <select
+              value={budgetRange}
+              onChange={(e) => setBudgetRange(e.target.value)}
+              aria-label="Filter by budget range"
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            >
+              <option value="all">All Budgets</option>
+              <option value="under-400">Hourly: Under ₹400 / hr</option>
+              <option value="400-800">Hourly: ₹400 – ₹800 / hr</option>
+              <option value="monthly-project">Monthly & Fixed Projects</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Popular Subject Chips */}
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 pt-3 border-t border-[#E5E7EB]">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] mr-1">
+            <Filter className="h-3.5 w-3.5" />
+            Subjects:
+          </span>
+          {POPULAR_SUBJECTS.map((subject) => {
+            const active = selectedSubject === subject;
+            return (
+              <button
+                key={subject}
+                type="button"
+                onClick={() => setSelectedSubject(subject)}
+                className={`rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-[#1E293B] text-white"
+                    : "bg-[#FAF9F6] text-[#475569] border border-[#E5E7EB] hover:text-[#1E293B]"
+                }`}
+              >
+                {subject}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Results Count */}
+      <div className="mt-6 flex items-center justify-between">
+        <p className="text-sm font-medium text-[#475569]">
+          Showing{" "}
+          <span className="font-bold text-[#1E293B] tabular-nums">
+            {filteredRequests.length}
+          </span>{" "}
+          {filteredRequests.length === 1 ? "student requirement" : "student requirements"}
+        </p>
+        {(searchQuery ||
+          selectedSubject !== "All" ||
+          selectedMode !== "All" ||
+          selectedCity !== "All" ||
+          budgetRange !== "all") && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setSelectedSubject("All");
+              setSelectedMode("All");
+              setSelectedCity("All");
+              setBudgetRange("all");
+            }}
+            className="text-xs font-semibold text-[#D97706] hover:underline"
+          >
+            Clear all filters
+          </button>
+        )}
+      </div>
+
+      {/* Student Requirements Feed */}
+      {filteredRequests.length === 0 ? (
+        <div className="mt-4 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
+          <p className="text-base font-semibold text-[#1E293B]">
+            No student requirements match your filters.
+          </p>
+          <p className="mt-1 text-sm text-[#475569]">
+            Try clearing your subject or location filter to view all open requests.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredRequests.map((req) => (
+            <article
+              key={req.id}
+              className="flex flex-col justify-between rounded-[8px] border border-[#E5E7EB] bg-white p-5 transition-colors hover:border-slate-300"
+            >
+              <div>
+                {/* Header row: Student + Budget */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={req.student_display_name} size="sm" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#1E293B] truncate">
+                        {req.student_display_name}
+                      </p>
+                      <p className="flex items-center gap-1 text-xs text-[#475569]">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {req.city} {req.city !== "Online" ? `• ${req.mode}` : "• Online"}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Budget Badge in Emerald Green */}
+                  <span className="shrink-0 rounded-[6px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#059669] tabular-nums">
+                    {formatBudgetBadge(req.budget_amount, req.budget_frequency)}
+                  </span>
+                </div>
+
+                {/* Headline & Description */}
+                <h2 className="mt-3.5 text-base font-bold text-[#1E293B] leading-snug">
+                  {req.headline}
+                </h2>
+                <p className="mt-1.5 text-sm text-[#475569] line-clamp-2 leading-relaxed">
+                  {req.description}
+                </p>
+
+                {/* Subject Tags */}
+                <div className="mt-3.5 flex flex-wrap gap-1.5">
+                  {req.subjects.map((subj) => (
+                    <span
+                      key={subj}
+                      className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2 py-0.5 text-xs font-medium text-[#1E293B]"
+                    >
+                      {subj}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Card Footer */}
+              <div className="mt-4 pt-3.5 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 text-xs text-[#475569]">
+                  <span>{formatRelativeTime(req.created_at)}</span>
+                  <span>•</span>
+                  {req.is_unlocked ? (
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#059669]">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Unlocked
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#1E293B] tabular-nums">
+                      <Coins className="h-3.5 w-3.5 text-[#D97706]" />
+                      {formatCredits(req.unlock_cost)} Credits to Unlock
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveRequestId(req.id)}
+                  className={`rounded-[6px] px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    req.is_unlocked
+                      ? "border border-emerald-200 bg-emerald-50 text-[#059669] hover:bg-emerald-100"
+                      : "bg-[#D97706] text-white hover:bg-[#B45309]"
+                  }`}
+                >
+                  {req.is_unlocked
+                    ? "View Unlocked Contact"
+                    : "View Details & Unlock Contact"}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <StudentDetailModal
+        request={activeRequest}
+        onClose={() => setActiveRequestId(null)}
+        onUnlocked={handleContactUnlocked}
+      />
+    </div>
+  );
+}
