@@ -11,9 +11,9 @@ import { useWallet } from "./WalletProvider";
 
 const NAV_LINKS = [
   { href: "/", label: "Find Students" },
-  { href: "/tutors", label: "Browse Tutors" },
+  { href: "/tutors", label: "Find Instructors" },
   { href: "/post-requirement", label: "Post a Requirement" },
-  { href: "/tutor/profile", label: "Tutor Profile" },
+  { href: "/tutor/profile", label: "Instructor Profile" },
 ];
 
 export function Header() {

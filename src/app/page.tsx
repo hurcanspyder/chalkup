@@ -1,5 +1,5 @@
 import React from "react";
-import { getActiveUser, listStudentRequests } from "@/lib/db";
+import { getActiveUser, getLearningCatalog, listStudentRequests } from "@/lib/db";
 import { StudentJobBoard } from "@/components/StudentJobBoard";
 
 export const metadata = {
@@ -19,7 +19,10 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const user = await getActiveUser();
-  const requests = await listStudentRequests({}, user?.id);
+  const [requests, catalog] = await Promise.all([
+    listStudentRequests({}, user?.id),
+    getLearningCatalog(),
+  ]);
 
-  return <StudentJobBoard initialRequests={requests} />;
+  return <StudentJobBoard initialRequests={requests} catalog={catalog} />;
 }

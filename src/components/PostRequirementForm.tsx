@@ -13,21 +13,14 @@ import {
   X,
 } from "lucide-react";
 import { calculateUnlockCost, formatBudgetBadge } from "@/lib/pricing";
-import type { BudgetFrequency, RequestMode } from "@/lib/types";
+import type { BudgetFrequency, LearningCatalog, RequestMode } from "@/lib/types";
+import { LearningSkillPicker } from "./LearningSkillPicker";
 
-const SUGGESTED_SUBJECTS = [
-  "Python",
-  "DSA",
-  "C++",
-  "Class 12 Physics",
-  "Calculus",
-  "Spoken English",
-  "Class 10 Maths",
-  "Organic Chemistry",
-  "IELTS",
-];
-
-export function PostRequirementForm() {
+export function PostRequirementForm({
+  catalog,
+}: {
+  catalog: LearningCatalog;
+}) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -35,7 +28,8 @@ export function PostRequirementForm() {
   const [mode, setMode] = useState<RequestMode>("Online");
   const [city, setCity] = useState("Bengaluru");
   const [subjectInput, setSubjectInput] = useState("");
-  const [subjects, setSubjects] = useState<string[]>(["Python"]);
+  const [subjects, setSubjects] = useState<string[]>([]);
+  const [skillIds, setSkillIds] = useState<string[]>([]);
   const [headline, setHeadline] = useState("");
   const [description, setDescription] = useState("");
   const [budgetAmount, setBudgetAmount] = useState("500");
@@ -66,6 +60,20 @@ export function PostRequirementForm() {
 
   function removeSubject(tag: string) {
     setSubjects((prev) => prev.filter((s) => s !== tag));
+    const removedSkillIds = new Set(
+      catalog.categories
+        .flatMap((category) => category.skills)
+        .filter((skill) => skill.name.toLowerCase() === tag.toLowerCase())
+        .map((skill) => skill.id)
+    );
+    setSkillIds((prev) => prev.filter((id) => !removedSkillIds.has(id)));
+  }
+
+  function addCatalogSkill(skill: { id: string; name: string }) {
+    addSubject(skill.name);
+    setSkillIds((prev) =>
+      prev.includes(skill.id) ? prev : [...prev, skill.id]
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -73,7 +81,7 @@ export function PostRequirementForm() {
     setErrorMsg(null);
 
     if (subjects.length === 0) {
-      setErrorMsg("Please add at least one subject.");
+      setErrorMsg("Please add at least one skill or subject.");
       return;
     }
 
@@ -95,6 +103,7 @@ export function PostRequirementForm() {
           budgetFrequency,
           preferredTimings,
           level,
+          ...(catalog.status === "ready" ? { skillIds } : {}),
         }),
       });
       const data = await res.json();
@@ -261,7 +270,7 @@ export function PostRequirementForm() {
         {/* Subjects */}
         <div className="mt-4">
           <label className="block text-sm font-semibold text-[#191D1F]">
-            Subject(s) Needed *
+            Skills or Subjects Needed *
           </label>
           <div className="mt-1.5 flex flex-wrap gap-2">
             {subjects.map((tag) => (
@@ -293,7 +302,7 @@ export function PostRequirementForm() {
                   addSubject(subjectInput);
                 }
               }}
-              placeholder="Type a subject and press Add (e.g. React, Calculus)"
+              placeholder="Type a skill or subject and press Add (e.g. guitar, React)"
               className="flex-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
             <button
@@ -306,18 +315,11 @@ export function PostRequirementForm() {
             </button>
           </div>
 
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {SUGGESTED_SUBJECTS.filter((s) => !subjects.includes(s)).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => addSubject(s)}
-                className="rounded-[6px] border border-dashed border-[#E5E7EB] px-2 py-0.5 text-xs text-[#475569] hover:border-[#0F8014] hover:text-[#191D1F]"
-              >
-                + {s}
-              </button>
-            ))}
-          </div>
+          <LearningSkillPicker
+            catalog={catalog}
+            selectedSkillIds={skillIds}
+            onSelectSkill={addCatalogSkill}
+          />
         </div>
 
         {/* Headline */}

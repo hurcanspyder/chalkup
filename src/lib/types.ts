@@ -1,6 +1,25 @@
 export type BudgetFrequency = "Per Hour" | "Per Month" | "Fixed Project";
 export type TeachingMode = "Online" | "In-Person" | "Both";
 export type RequestMode = "Online" | "In-Person" | "Hybrid";
+export type InstructorPricingUnit = "hour" | "session";
+export type VerificationType =
+  | "email"
+  | "phone"
+  | "identity"
+  | "qualification"
+  | "certification";
+
+export interface InstructorPortfolioItem {
+  id?: string;
+  media_type: "image" | "video";
+  external_url: string;
+  caption?: string | null;
+}
+
+export interface InstructorVerificationSummary {
+  verification_type: VerificationType;
+  status: "pending" | "verified" | "rejected" | "expired";
+}
 
 export interface UserProfile {
   id: string;
@@ -39,8 +58,16 @@ export interface TutorProfile {
   rating: number;
   reviews_count: number;
   verified: boolean;
+  verification_statuses?: InstructorVerificationSummary[];
   avatar_url?: string | null;
   languages: string[];
+  state?: string | null;
+  pincode?: string | null;
+  service_areas?: string[];
+  category_details?: Record<string, string>;
+  pricing_unit?: InstructorPricingUnit;
+  session_duration_minutes?: number | null;
+  portfolio_items?: InstructorPortfolioItem[];
   created_at: string;
   updated_at: string;
   reviews?: TutorReview[];
@@ -109,4 +136,27 @@ export interface TutorInquiry {
   preferred_mode: string;
   message: string;
   created_at: string;
+}
+
+export interface LearningSkill {
+  id: string;
+  category_id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  display_order: number;
+}
+
+export interface LearningCategory {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  display_order: number;
+  skills: LearningSkill[];
+}
+
+export interface LearningCatalog {
+  categories: LearningCategory[];
+  status: "ready" | "migration-required" | "local-demo";
 }

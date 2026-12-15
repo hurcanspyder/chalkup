@@ -3,15 +3,15 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  BadgeCheck,
   Briefcase,
   MapPin,
   Search,
   Star,
 } from "lucide-react";
-import { formatInr } from "@/lib/pricing";
+import { formatInstructorRate } from "@/lib/pricing";
 import type { TutorProfile } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { VerificationBadges } from "./VerificationBadges";
 
 export function TutorDirectory({
   initialTutors,
@@ -58,18 +58,18 @@ export function TutorDirectory({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#191D1F] tracking-tight">
-            Find a Tutor by Subject and Location
+            Find an Instructor by Skill and Location
           </h1>
           <p className="mt-1.5 text-base text-[#475569]">
-            Explore online and in-person tutor profiles. Compare subjects, locations,
-            teaching details, hourly fees, and reviews.
+            Explore online and in-person instructor profiles. Compare skills, locations,
+            teaching details, rates, and reviews.
           </p>
         </div>
         <Link
           href="/tutor/profile"
           className="inline-flex items-center justify-center rounded-[6px] border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
         >
-          Create / Edit Your Tutor Profile
+          Create / Edit Your Instructor Profile
         </Link>
       </div>
 
@@ -81,7 +81,7 @@ export function TutorDirectory({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by tutor name, degree, city, or skill..."
+            placeholder="Search by instructor name, qualification, city, or skill..."
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
@@ -90,12 +90,12 @@ export function TutorDirectory({
           <select
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            aria-label="Filter tutors by subject"
+            aria-label="Filter instructors by skill or subject"
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
             {allSubjects.map((s) => (
               <option key={s} value={s}>
-                {s === "All" ? "All Subjects" : s}
+                {s === "All" ? "All Skills" : s}
               </option>
             ))}
           </select>
@@ -105,7 +105,7 @@ export function TutorDirectory({
           <select
             value={mode}
             onChange={(e) => setMode(e.target.value)}
-            aria-label="Filter tutors by teaching mode"
+            aria-label="Filter instructors by teaching mode"
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
             <option value="All">All Modes</option>
@@ -118,13 +118,13 @@ export function TutorDirectory({
           <select
             value={maxFee}
             onChange={(e) => setMaxFee(e.target.value)}
-            aria-label="Filter tutors by hourly rate"
+            aria-label="Filter instructors by rate"
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
             <option value="all">Any Fee</option>
-            <option value="under-600">Under ₹600 / hr</option>
-            <option value="600-800">₹600 – ₹800 / hr</option>
-            <option value="above-800">Above ₹800 / hr</option>
+            <option value="under-600">Under ₹600 per rate</option>
+            <option value="600-800">₹600 – ₹800 per rate</option>
+            <option value="above-800">Above ₹800 per rate</option>
           </select>
         </div>
       </div>
@@ -133,7 +133,7 @@ export function TutorDirectory({
       {filteredTutors.length === 0 ? (
         <div className="mt-6 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
           <p className="text-base font-semibold text-[#191D1F]">
-            No tutors match these filters.
+          No instructors match these filters.
           </p>
         </div>
       ) : (
@@ -156,25 +156,30 @@ export function TutorDirectory({
                         <h2 className="text-base font-bold text-[#191D1F] truncate">
                           {tutor.full_name}
                         </h2>
-                        {tutor.verified && (
-                          <BadgeCheck
-                            className="h-4 w-4 text-[#0F8014] shrink-0"
-                            aria-label="Verified Tutor"
-                          />
-                        )}
                       </div>
                       <div className="mt-0.5 flex items-center gap-2 text-xs text-[#475569]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#191D1F]">
-                          <Star className="h-3.5 w-3.5 fill-[#0F8014] text-[#0F8014]" />
-                          {tutor.rating.toFixed(1)}
-                        </span>
-                        <span>({tutor.reviews_count} reviews)</span>
+                        {tutor.reviews_count > 0 ? (
+                          <>
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#191D1F]">
+                              <Star className="h-3.5 w-3.5 fill-[#0F8014] text-[#0F8014]" />
+                              {tutor.rating.toFixed(1)}
+                            </span>
+                            <span>({tutor.reviews_count} reviews)</span>
+                          </>
+                        ) : (
+                          <span>No reviews yet</span>
+                        )}
                       </div>
+                      <VerificationBadges verifications={tutor.verification_statuses} />
                     </div>
                   </div>
 
                   <span className="shrink-0 rounded-[6px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#0F8014] tabular-nums">
-                    ₹{formatInr(tutor.hourly_fee)}/hr
+                    {formatInstructorRate(
+                      tutor.hourly_fee,
+                      tutor.pricing_unit,
+                      tutor.session_duration_minutes
+                    )}
                   </span>
                 </div>
 

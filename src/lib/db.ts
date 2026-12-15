@@ -20,6 +20,9 @@ import {
 import type {
   BudgetFrequency,
   CreditTransaction,
+  InstructorPortfolioItem,
+  InstructorPricingUnit,
+  LearningCatalog,
   RequestMode,
   StudentRequestPublic,
   TeachingMode,
@@ -79,6 +82,65 @@ async function withLocalDbWrite<T>(
 
 export function getBackendMode(): "supabase" | "local" {
   return isSupabaseServerConfigured() ? "supabase" : "local";
+}
+
+export async function getLearningCatalog(): Promise<LearningCatalog> {
+  if (!isSupabaseServerConfigured()) {
+    return { categories: [], status: "local-demo" };
+  }
+
+  const admin = createSupabaseAdminClient();
+  if (!admin) {
+    throw new Error("Supabase is configured but the server admin client is unavailable.");
+  }
+
+  const { data: categoryRows, error: categoriesError } = await admin
+    .from("learning_categories")
+    .select("id, slug, name, description, display_order")
+    .eq("is_active", true)
+    .order("display_order")
+    .order("name");
+
+  if (categoriesError) {
+    if (
+      categoriesError.code === "PGRST205" ||
+      categoriesError.code === "42P01"
+    ) {
+      return { categories: [], status: "migration-required" };
+    }
+    throw new Error(`Supabase learning categories query failed: ${categoriesError.message}`);
+  }
+
+  const categories = categoryRows ?? [];
+  if (categories.length === 0) {
+    return { categories: [], status: "ready" };
+  }
+
+  const { data: skillRows, error: skillsError } = await admin
+    .from("learning_skills")
+    .select("id, category_id, slug, name, description, display_order")
+    .eq("is_active", true)
+    .in(
+      "category_id",
+      categories.map((category) => category.id)
+    )
+    .order("display_order")
+    .order("name");
+
+  if (skillsError) {
+    if (skillsError.code === "PGRST205" || skillsError.code === "42P01") {
+      return { categories: [], status: "migration-required" };
+    }
+    throw new Error(`Supabase learning skills query failed: ${skillsError.message}`);
+  }
+
+  return {
+    status: "ready",
+    categories: categories.map((category) => ({
+      ...category,
+      skills: (skillRows ?? []).filter((skill) => skill.category_id === category.id),
+    })),
+  };
 }
 
 export const SHARED_USER_ID = DEMO_TUTOR_USER_ID;
@@ -291,6 +353,7 @@ export async function createStudentRequirement(input: {
   budgetFrequency: BudgetFrequency;
   preferredTimings?: string;
   level?: string;
+  skillIds?: string[];
 }): Promise<StudentRequestPublic> {
   const nameParts = input.fullName.trim().split(/\s+/);
   const displayName =
@@ -304,6 +367,57 @@ export async function createStudentRequirement(input: {
 
   if (isSupabaseServerConfigured()) {
     const admin = createSupabaseAdminClient()!;
+    if (input.skillIds && input.skillIds.length > 0) {
+      const { data: requestId, error: createError } = await admin.rpc(
+        "create_student_requirement_with_skills",
+        {
+          p_display_name: displayName,
+          p_city: cleanCity,
+          p_mode: input.mode,
+          p_subjects: input.subjects,
+          p_headline: input.headline.trim(),
+          p_description: input.description.trim(),
+          p_budget_amount: budgetAmount,
+          p_budget_frequency: input.budgetFrequency,
+          p_unlock_cost: unlockCost,
+          p_preferred_timings:
+            input.preferredTimings?.trim() || "Flexible evenings & weekends",
+          p_level: input.level?.trim() || "Custom",
+          p_contact_full_name: input.fullName.trim(),
+          p_contact_phone: input.phone.trim(),
+          p_contact_email: input.email.trim(),
+          p_skill_ids: input.skillIds,
+        }
+      );
+
+      if (createError || typeof requestId !== "string") {
+        throw new Error(
+          `Supabase requirement creation failed: ${createError?.message ?? "No requirement ID returned"}`
+        );
+      }
+
+      const { data: reqRow, error: requestError } = await admin
+        .from("student_requests")
+        .select("*")
+        .eq("id", requestId)
+        .single();
+      if (requestError || !reqRow) {
+        throw new Error(
+          `Supabase created requirement lookup failed: ${requestError?.message ?? "Requirement not found"}`
+        );
+      }
+
+      return {
+        ...reqRow,
+        budget_amount: Number(reqRow.budget_amount),
+        unlock_cost: Number(reqRow.unlock_cost),
+        is_unlocked: false,
+        masked_phone: maskPhoneNumber(input.phone),
+        masked_email: maskEmailAddress(input.email),
+        unlocked_contact: null,
+      };
+    }
+
     const { data: reqRow, error: reqErr } = await admin
       .from("student_requests")
       .insert({
@@ -604,8 +718,7 @@ export async function listTutors(
     const { data, error } = await admin
       .from("tutor_profiles")
       .select("*")
-      .order("verified", { ascending: false })
-      .order("rating", { ascending: false });
+      .order("created_at", { ascending: false });
     if (error) {
       throw new Error(`Supabase tutor profiles query failed: ${error.message}`);
     }
@@ -614,10 +727,80 @@ export async function listTutors(
       hourly_fee: Number(t.hourly_fee),
       rating: Number(t.rating),
     }));
+    if (tutors.length > 0) {
+      const { data: reviewRows, error: reviewError } = await admin
+        .from("tutor_reviews")
+        .select("tutor_id, rating")
+        .eq("moderation_status", "approved")
+        .in(
+          "tutor_id",
+          tutors.map((tutor) => tutor.id)
+        );
+      if (reviewError) {
+        throw new Error(`Supabase approved tutor reviews query failed: ${reviewError.message}`);
+      }
+
+      const reviewTotals = new Map<string, { count: number; total: number }>();
+      for (const review of reviewRows ?? []) {
+        const total = reviewTotals.get(review.tutor_id) ?? { count: 0, total: 0 };
+        total.count += 1;
+        total.total += review.rating;
+        reviewTotals.set(review.tutor_id, total);
+      }
+      tutors = tutors.map((tutor) => {
+        const total = reviewTotals.get(tutor.id);
+        return {
+          ...tutor,
+          rating: total ? total.total / total.count : 0,
+          reviews_count: total?.count ?? 0,
+        };
+      });
+    }
   } else {
     const db = await readLocalDb();
-    tutors = [...db.tutor_profiles].sort((a, b) => b.rating - a.rating);
+    tutors = db.tutor_profiles.map((tutor) => ({
+      ...tutor,
+      rating: 0,
+      reviews_count: 0,
+      verified: false,
+      verification_statuses: [],
+    }));
   }
+
+  if (isSupabaseServerConfigured() && tutors.length > 0) {
+    const admin = createSupabaseAdminClient()!;
+    const { data: verificationRows, error: verificationError } = await admin
+      .from("instructor_verifications")
+      .select("instructor_profile_id, verification_type, status")
+      .eq("status", "verified")
+      .in(
+        "instructor_profile_id",
+        tutors.map((tutor) => tutor.id)
+      );
+    if (verificationError) {
+      throw new Error(`Supabase instructor verifications query failed: ${verificationError.message}`);
+    }
+
+    const verificationsByTutor = new Map<string, NonNullable<TutorProfile["verification_statuses"]>>();
+    for (const verification of verificationRows ?? []) {
+      const current = verificationsByTutor.get(verification.instructor_profile_id) ?? [];
+      current.push({
+        verification_type: verification.verification_type,
+        status: verification.status,
+      });
+      verificationsByTutor.set(verification.instructor_profile_id, current);
+    }
+    tutors = tutors.map((tutor) => ({
+      ...tutor,
+      verification_statuses: verificationsByTutor.get(tutor.id) ?? [],
+    }));
+  }
+
+  tutors.sort(
+    (a, b) =>
+      (b.verification_statuses?.length ?? 0) - (a.verification_statuses?.length ?? 0) ||
+      b.rating - a.rating
+  );
 
   const q = filters.query?.trim().toLowerCase() ?? "";
   const subj = filters.subject?.trim().toLowerCase() ?? "";
@@ -669,24 +852,55 @@ export async function getTutorBySlug(slug: string): Promise<TutorProfile | null>
       .from("tutor_reviews")
       .select("*")
       .eq("tutor_id", tutor.id)
+      .eq("moderation_status", "approved")
       .order("created_at", { ascending: false });
     if (reviewsError) {
       throw new Error(`Supabase tutor reviews query failed: ${reviewsError.message}`);
+    }
+    const [{ data: verificationRows, error: verificationError }, { data: portfolioRows, error: portfolioError }] =
+      await Promise.all([
+        admin
+          .from("instructor_verifications")
+          .select("verification_type, status")
+          .eq("instructor_profile_id", tutor.id),
+        admin
+          .from("instructor_portfolio_items")
+          .select("id, media_type, external_url, caption")
+          .eq("instructor_profile_id", tutor.id)
+          .order("display_order"),
+      ]);
+    if (verificationError) {
+      throw new Error(`Supabase instructor verifications query failed: ${verificationError.message}`);
+    }
+    if (portfolioError) {
+      throw new Error(`Supabase instructor portfolio query failed: ${portfolioError.message}`);
     }
 
     return {
       ...tutor,
       hourly_fee: Number(tutor.hourly_fee),
-      rating: Number(tutor.rating),
+      rating:
+        reviews && reviews.length > 0
+          ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
+          : 0,
+      reviews_count: reviews?.length ?? 0,
       reviews: reviews ?? [],
+      verification_statuses: verificationRows ?? [],
+      portfolio_items: portfolioRows ?? [],
     };
   }
 
   const db = await readLocalDb();
   const tutor = db.tutor_profiles.find((t) => t.slug === slug);
   if (!tutor) return null;
-  const reviews = db.tutor_reviews.filter((r) => r.tutor_id === tutor.id);
-  return { ...tutor, reviews };
+  return {
+    ...tutor,
+    rating: 0,
+    reviews_count: 0,
+    verified: false,
+    verification_statuses: [],
+    reviews: [],
+  };
 }
 
 export async function getTutorByUserId(userId: string): Promise<TutorProfile | null> {
@@ -701,10 +915,19 @@ export async function getTutorByUserId(userId: string): Promise<TutorProfile | n
       throw new Error(`Supabase tutor lookup failed: ${error.message}`);
     }
     if (!tutor) return null;
+    const { data: portfolioItems, error: portfolioError } = await admin
+      .from("instructor_portfolio_items")
+      .select("id, media_type, external_url, caption")
+      .eq("instructor_profile_id", tutor.id)
+      .order("display_order");
+    if (portfolioError) {
+      throw new Error(`Supabase instructor portfolio query failed: ${portfolioError.message}`);
+    }
     return {
       ...tutor,
       hourly_fee: Number(tutor.hourly_fee),
       rating: Number(tutor.rating),
+      portfolio_items: portfolioItems ?? [],
     };
   }
 
@@ -721,12 +944,20 @@ export async function upsertTutorProfile(
     education: string;
     subjects: string[];
     hourlyFee: number;
+    pricingUnit: InstructorPricingUnit;
+    sessionDurationMinutes: number | null;
     teachingMode: TeachingMode;
     city: string;
+    state: string;
+    pincode: string;
+    serviceAreas: string[];
+    categoryDetails: Record<string, string>;
     availability: string;
     yearsExperience: number;
     languages: string[];
     avatarUrl?: string | null;
+    skillIds?: string[];
+    portfolioItems?: InstructorPortfolioItem[];
   }
 ): Promise<TutorProfile> {
   const baseSlug = input.fullName
@@ -748,8 +979,14 @@ export async function upsertTutorProfile(
       education: input.education.trim(),
       subjects: input.subjects,
       hourly_fee: roundToOneDecimal(input.hourlyFee),
+      pricing_unit: input.pricingUnit,
+      session_duration_minutes: input.sessionDurationMinutes,
       teaching_mode: input.teachingMode,
       city: input.city.trim(),
+      state: input.state.trim() || null,
+      pincode: input.pincode.trim() || null,
+      service_areas: input.serviceAreas,
+      category_details: input.categoryDetails,
       availability: input.availability.trim(),
       years_experience: input.yearsExperience,
       languages: input.languages,
@@ -764,6 +1001,24 @@ export async function upsertTutorProfile(
       .single();
 
     if (error || !data) throw new Error(error?.message || "Failed to save tutor profile");
+    if (input.skillIds !== undefined) {
+      const { error: skillsError } = await admin.rpc("replace_instructor_skills", {
+        p_user_id: userId,
+        p_skill_ids: input.skillIds,
+      });
+      if (skillsError) {
+        throw new Error(`Supabase instructor skills update failed: ${skillsError.message}`);
+      }
+    }
+    if (input.portfolioItems !== undefined) {
+      const { error: portfolioError } = await admin.rpc("replace_instructor_portfolio", {
+        p_user_id: userId,
+        p_items: input.portfolioItems,
+      });
+      if (portfolioError) {
+        throw new Error(`Supabase instructor portfolio update failed: ${portfolioError.message}`);
+      }
+    }
     return {
       ...data,
       hourly_fee: Number(data.hourly_fee),
@@ -792,11 +1047,18 @@ export async function upsertTutorProfile(
         education: input.education.trim(),
         subjects: input.subjects,
         hourly_fee: roundToOneDecimal(input.hourlyFee),
+        pricing_unit: input.pricingUnit,
+        session_duration_minutes: input.sessionDurationMinutes,
         teaching_mode: input.teachingMode,
         city: input.city.trim(),
+        state: input.state.trim() || null,
+        pincode: input.pincode.trim() || null,
+        service_areas: input.serviceAreas,
+        category_details: input.categoryDetails,
         availability: input.availability.trim(),
         years_experience: input.yearsExperience,
         languages: input.languages,
+        portfolio_items: input.portfolioItems ?? existing.portfolio_items ?? [],
         avatar_url:
           input.avatarUrl !== undefined ? input.avatarUrl : existing.avatar_url ?? null,
         updated_at: now,
@@ -815,8 +1077,14 @@ export async function upsertTutorProfile(
       education: input.education.trim(),
       subjects: input.subjects,
       hourly_fee: roundToOneDecimal(input.hourlyFee),
+      pricing_unit: input.pricingUnit,
+      session_duration_minutes: input.sessionDurationMinutes,
       teaching_mode: input.teachingMode,
       city: input.city.trim(),
+      state: input.state.trim() || null,
+      pincode: input.pincode.trim() || null,
+      service_areas: input.serviceAreas,
+      category_details: input.categoryDetails,
       availability: input.availability.trim(),
       years_experience: input.yearsExperience,
       rating: 4.9,
@@ -824,6 +1092,7 @@ export async function upsertTutorProfile(
       verified: false,
       avatar_url: input.avatarUrl ?? null,
       languages: input.languages,
+      portfolio_items: input.portfolioItems ?? [],
       created_at: now,
       updated_at: now,
     };

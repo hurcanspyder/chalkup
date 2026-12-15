@@ -81,8 +81,8 @@ export function AuthForm({
       </h1>
       <p className="mt-2 text-sm text-[#475569]">
         {mode === "sign-in"
-          ? "Sign in to access your account and tutor wallet."
-          : "Use your email to create a tutor or student account."}
+          ? "Sign in to access your learning marketplace account."
+          : "Use your email to create an instructor or learner account."}
       </p>
 
       {!configured && (
@@ -127,8 +127,8 @@ export function AuthForm({
                 onChange={(event) => setRole(event.target.value as UserProfile["role"])}
                 className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#0F8014] focus:bg-white focus:outline-none"
               >
-                <option value="tutor">Tutor</option>
-                <option value="student">Student</option>
+                <option value="tutor">Instructor</option>
+                <option value="student">Learner</option>
               </select>
             </label>
           </>

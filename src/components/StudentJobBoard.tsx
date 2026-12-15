@@ -16,30 +16,21 @@ import {
   formatCredits,
   formatRelativeTime,
 } from "@/lib/pricing";
-import type { StudentRequestPublic } from "@/lib/types";
+import type { LearningCatalog, StudentRequestPublic } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { StudentDetailModal } from "./StudentDetailModal";
 
-const POPULAR_SUBJECTS = [
-  "All",
-  "Python",
-  "DSA",
-  "Class 12 Physics",
-  "Calculus",
-  "Spoken English",
-  "Organic Chemistry",
-  "Class 10 Maths",
-  "IELTS",
-];
-
 export function StudentJobBoard({
   initialRequests,
+  catalog,
 }: {
   initialRequests: StudentRequestPublic[];
+  catalog: LearningCatalog;
 }) {
   const [requests, setRequests] = useState<StudentRequestPublic[]>(initialRequests);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("All");
+  const [selectedCategoryId, setSelectedCategoryId] = useState("All");
   const [selectedMode, setSelectedMode] = useState("All");
   const [selectedCity, setSelectedCity] = useState("All");
   const [budgetRange, setBudgetRange] = useState("all");
@@ -50,9 +41,37 @@ export function StudentJobBoard({
     return ["All", ...unique];
   }, [requests]);
 
+  const availableSubjects = useMemo(() => {
+    if (selectedCategoryId !== "All") {
+      return (
+        catalog.categories
+          .find((category) => category.id === selectedCategoryId)
+          ?.skills.map((skill) => skill.name) ?? []
+      );
+    }
+
+    return Array.from(new Set(requests.flatMap((request) => request.subjects))).sort();
+  }, [catalog.categories, requests, selectedCategoryId]);
+
   const filteredRequests = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const categorySkills =
+      selectedCategoryId === "All"
+        ? null
+        : new Set(
+            catalog.categories
+              .find((category) => category.id === selectedCategoryId)
+              ?.skills.map((skill) => skill.name.toLowerCase()) ?? []
+          );
+
     return requests.filter((req) => {
+      if (
+        categorySkills &&
+        !req.subjects.some((skill) => categorySkills.has(skill.toLowerCase()))
+      ) {
+        return false;
+      }
+
       if (selectedSubject !== "All") {
         const matchSubj = req.subjects.some((s) =>
           s.toLowerCase().includes(selectedSubject.toLowerCase())
@@ -106,7 +125,16 @@ export function StudentJobBoard({
 
       return true;
     });
-  }, [requests, searchQuery, selectedSubject, selectedMode, selectedCity, budgetRange]);
+  }, [
+    catalog.categories,
+    requests,
+    searchQuery,
+    selectedSubject,
+    selectedCategoryId,
+    selectedMode,
+    selectedCity,
+    budgetRange,
+  ]);
 
   const activeRequest = useMemo(
     () => requests.find((r) => r.id === activeRequestId) ?? null,
@@ -158,7 +186,7 @@ export function StudentJobBoard({
               href="/tutors"
               className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6] transition-colors"
             >
-              Browse Tutors
+              Find Instructors
             </Link>
           </div>
         </div>
@@ -225,13 +253,35 @@ export function StudentJobBoard({
           </div>
         </div>
 
-        {/* Popular Subject Chips */}
+        {catalog.categories.length > 0 && (
+          <label className="mt-3.5 block max-w-sm border-t border-[#E5E7EB] pt-3 text-xs font-semibold text-[#475569]">
+            Filter by category
+            <select
+              value={selectedCategoryId}
+              onChange={(event) => {
+                setSelectedCategoryId(event.target.value);
+                setSelectedSubject("All");
+              }}
+              aria-label="Filter requirements by learning category"
+              className="mt-1 block w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm font-normal text-[#191D1F] focus:border-[#0F8014] focus:outline-none"
+            >
+              <option value="All">All categories</option>
+              {catalog.categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {/* Skill Filters */}
         <div className="mt-3.5 flex flex-wrap items-center gap-2 pt-3 border-t border-[#E5E7EB]">
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] mr-1">
             <Filter className="h-3.5 w-3.5" />
-            Subjects:
+          Skills:
           </span>
-          {POPULAR_SUBJECTS.map((subject) => {
+        {["All", ...availableSubjects.slice(0, 12)].map((subject) => {
             const active = selectedSubject === subject;
             return (
               <button
@@ -262,6 +312,7 @@ export function StudentJobBoard({
         </p>
         {(searchQuery ||
           selectedSubject !== "All" ||
+          selectedCategoryId !== "All" ||
           selectedMode !== "All" ||
           selectedCity !== "All" ||
           budgetRange !== "all") && (
@@ -270,6 +321,7 @@ export function StudentJobBoard({
             onClick={() => {
               setSearchQuery("");
               setSelectedSubject("All");
+              setSelectedCategoryId("All");
               setSelectedMode("All");
               setSelectedCity("All");
               setBudgetRange("all");

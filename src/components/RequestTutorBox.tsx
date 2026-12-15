@@ -61,7 +61,7 @@ export function RequestTutorBox({
         }}
         className="w-full rounded-[6px] bg-[#0F8014] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] transition-colors"
       >
-        Request This Tutor
+        Contact This Instructor
       </button>
 
       {isOpen && (
@@ -73,7 +73,7 @@ export function RequestTutorBox({
           <div className="w-full max-w-md rounded-[8px] border border-[#E5E7EB] bg-white shadow-xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#FAF9F6] px-5 py-3.5">
               <h3 className="text-base font-bold text-[#191D1F]">
-                Request {tutorName}
+                Contact {tutorName}
               </h3>
               <button
                 type="button"
@@ -92,8 +92,8 @@ export function RequestTutorBox({
                     Inquiry sent to {tutorName}!
                   </p>
                   <p className="mt-1 text-sm text-[#475569]">
-                    They will reach out to your phone or email shortly to schedule a demo
-                    session.
+                    They will reach out to your phone or email shortly to discuss next
+                    steps.
                   </p>
                   <button
                     type="button"

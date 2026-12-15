@@ -4,6 +4,7 @@ import {
   getActiveUser,
   listStudentRequests,
 } from "@/lib/db";
+import { parseSkillIds } from "@/lib/skill-input";
 import type { BudgetFrequency, RequestMode } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
@@ -58,6 +59,10 @@ export async function POST(req: NextRequest) {
           .split(",")
           .map((s: string) => s.trim())
           .filter(Boolean);
+    const parsedSkillIds = parseSkillIds(body.skillIds);
+    if (parsedSkillIds === null) {
+      return NextResponse.json({ error: "Invalid skill selections." }, { status: 400 });
+    }
 
     if (!fullName || !phone || !email || !headline || !description || subjectsRaw.length === 0) {
       return NextResponse.json(
@@ -86,6 +91,7 @@ export async function POST(req: NextRequest) {
       budgetFrequency,
       preferredTimings,
       level,
+      skillIds: parsedSkillIds,
     });
 
     return NextResponse.json({ request: created }, { status: 201 });

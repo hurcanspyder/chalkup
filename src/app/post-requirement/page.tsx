@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { PostRequirementForm } from "@/components/PostRequirementForm";
+import { getLearningCatalog } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Post a Tutoring Request",
@@ -15,7 +16,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PostRequirementPage() {
+export const dynamic = "force-dynamic";
+
+export default async function PostRequirementPage() {
+  const catalog = await getLearningCatalog();
+
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10">
       <div className="mb-6">
@@ -31,7 +36,7 @@ export default function PostRequirementPage() {
         </p>
       </div>
 
-      <PostRequirementForm />
+      <PostRequirementForm catalog={catalog} />
     </div>
   );
 }

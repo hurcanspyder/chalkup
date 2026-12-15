@@ -1,4 +1,4 @@
-import type { BudgetFrequency } from "./types";
+import type { BudgetFrequency, InstructorPricingUnit } from "./types";
 
 export const CREDITS_PER_RUPEE = 1.2;
 export const MIN_CUSTOM_TOPUP_INR = 50;
@@ -69,6 +69,20 @@ export function formatInr(amount: number): string {
   return new Intl.NumberFormat("en-IN", {
     maximumFractionDigits: Number.isInteger(amount) ? 0 : 1,
   }).format(amount);
+}
+
+export function formatInstructorRate(
+  amount: number,
+  unit: InstructorPricingUnit = "hour",
+  sessionDurationMinutes?: number | null
+): string {
+  if (unit === "session") {
+    const duration = sessionDurationMinutes
+      ? ` (${sessionDurationMinutes} min)`
+      : "";
+    return `₹${formatInr(amount)} / session${duration}`;
+  }
+  return `₹${formatInr(amount)} / hour`;
 }
 
 export function calculateCustomCredits(amountInr: number): number {
