@@ -132,7 +132,7 @@ export function TutorProfileForm({
           <div className="flex items-center gap-4">
             <Avatar name={fullName || "Tutor"} src={avatarPreview} size="xl" />
             <div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-[#1E293B] hover:bg-slate-100">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-[#191D1F] hover:bg-slate-100">
                 <Camera className="h-3.5 w-3.5" />
                 Upload Photo
                 <input
@@ -151,7 +151,7 @@ export function TutorProfileForm({
           {savedSlug && (
             <Link
               href={`/tutors/${savedSlug}`}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E293B] hover:bg-[#FAF9F6]"
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
             >
               View Public Profile
               <ExternalLink className="h-3.5 w-3.5" />
@@ -166,14 +166,14 @@ export function TutorProfileForm({
         )}
         {successMsg && (
           <div className="flex items-center gap-2 rounded-[6px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-            <CheckCircle2 className="h-4 w-4 text-[#059669]" />
+            <CheckCircle2 className="h-4 w-4 text-[#0F8014]" />
             <span>{successMsg}</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Full Name *
             </label>
             <input
@@ -181,12 +181,12 @@ export function TutorProfileForm({
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Education & Degrees *
             </label>
             <input
@@ -195,13 +195,13 @@ export function TutorProfileForm({
               value={education}
               onChange={(e) => setEducation(e.target.value)}
               placeholder="e.g. B.Tech CSE, NIT Surathkal"
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#1E293B]">
+          <label className="block text-sm font-semibold text-[#191D1F]">
             Professional Headline *
           </label>
           <input
@@ -210,12 +210,12 @@ export function TutorProfileForm({
             value={headline}
             onChange={(e) => setHeadline(e.target.value)}
             placeholder="e.g. Senior Software Engineer & DSA / Python Mentor"
-            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#1E293B]">
+          <label className="block text-sm font-semibold text-[#191D1F]">
             Teaching Bio & Methodology *
           </label>
           <textarea
@@ -223,19 +223,19 @@ export function TutorProfileForm({
             rows={4}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#1E293B]">
+          <label className="block text-sm font-semibold text-[#191D1F]">
             Subjects Taught *
           </label>
           <div className="mt-1.5 flex flex-wrap gap-2">
             {subjects.map((subj) => (
               <span
                 key={subj}
-                className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-semibold text-[#1E293B]"
+                className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-semibold text-[#191D1F]"
               >
                 {subj}
                 <button
@@ -262,12 +262,12 @@ export function TutorProfileForm({
                 }
               }}
               placeholder="Add subject (e.g. Calculus, SQL)"
-              className="flex-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="flex-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
             <button
               type="button"
               onClick={addSubject}
-              className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-semibold text-[#1E293B] hover:bg-[#FAF9F6]"
+              className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
             >
               <Plus className="h-4 w-4" />
               Add
@@ -277,7 +277,7 @@ export function TutorProfileForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Hourly Fee (₹/hr) *
             </label>
             <input
@@ -286,12 +286,12 @@ export function TutorProfileForm({
               min={100}
               value={hourlyFee}
               onChange={(e) => setHourlyFee(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm font-semibold text-[#1E293B] tabular-nums focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm font-semibold text-[#191D1F] tabular-nums focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Years Experience
             </label>
             <input
@@ -299,18 +299,18 @@ export function TutorProfileForm({
               min={0}
               value={yearsExperience}
               onChange={(e) => setYearsExperience(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] tabular-nums focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] tabular-nums focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Teaching Mode
             </label>
             <select
               value={teachingMode}
               onChange={(e) => setTeachingMode(e.target.value as TeachingMode)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
               <option value="Both">Online & In-Person</option>
               <option value="Online">Online Only</option>
@@ -321,39 +321,39 @@ export function TutorProfileForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               City / Location
             </label>
             <input
               type="text"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Languages Spoken
             </label>
             <input
               type="text"
               value={languagesText}
               onChange={(e) => setLanguagesText(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-[#1E293B]">
+          <label className="block text-sm font-semibold text-[#191D1F]">
             Weekly Availability
           </label>
           <input
             type="text"
             value={availability}
             onChange={(e) => setAvailability(e.target.value)}
-            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -361,7 +361,7 @@ export function TutorProfileForm({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-[6px] bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-2 rounded-[6px] bg-[#0F8014] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] disabled:opacity-60 transition-colors"
           >
             <Save className="h-4 w-4" />
             {saving ? "Saving Profile..." : "Save Tutor Profile"}
@@ -376,9 +376,9 @@ export function TutorProfileForm({
             <span className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
               Tutor Credit Wallet
             </span>
-            <Coins className="h-4 w-4 text-[#D97706]" />
+            <Coins className="h-4 w-4 text-[#0F8014]" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-[#1E293B] tabular-nums">
+          <p className="mt-2 text-3xl font-extrabold text-[#191D1F] tabular-nums">
             {formatCredits(creditsBalance)}{" "}
             <span className="text-sm font-semibold text-[#475569]">Credits</span>
           </p>
@@ -388,14 +388,14 @@ export function TutorProfileForm({
           <button
             type="button"
             onClick={() => openBuyCreditsModal()}
-            className="mt-4 w-full rounded-[6px] bg-[#D97706] px-4 py-2 text-sm font-semibold text-white hover:bg-[#B45309] transition-colors"
+            className="mt-4 w-full rounded-[6px] bg-[#0F8014] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C6506] transition-colors"
           >
             + Buy Credits
           </button>
         </div>
 
         <div className="rounded-[8px] border border-[#E5E7EB] bg-white p-5">
-          <h3 className="text-sm font-bold text-[#1E293B]">
+          <h3 className="text-sm font-bold text-[#191D1F]">
             Recent Credit Transactions
           </h3>
           <div className="mt-3 space-y-2.5 max-h-80 overflow-y-auto">
@@ -408,7 +408,7 @@ export function TutorProfileForm({
                   className="flex items-start justify-between gap-2 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#1E293B] truncate">
+                    <p className="text-xs font-semibold text-[#191D1F] truncate">
                       {tx.description}
                     </p>
                     <p className="text-[11px] text-[#475569]">
@@ -421,7 +421,7 @@ export function TutorProfileForm({
                   </div>
                   <span
                     className={`shrink-0 text-xs font-bold tabular-nums ${
-                      tx.amount_credits >= 0 ? "text-[#059669]" : "text-[#1E293B]"
+                      tx.amount_credits >= 0 ? "text-[#0F8014]" : "text-[#191D1F]"
                     }`}
                   >
                     {tx.amount_credits >= 0 ? "+" : ""}

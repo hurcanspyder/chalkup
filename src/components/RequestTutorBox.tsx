@@ -59,7 +59,7 @@ export function RequestTutorBox({
           setSent(false);
           setIsOpen(true);
         }}
-        className="w-full rounded-[6px] bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] transition-colors"
+        className="w-full rounded-[6px] bg-[#0F8014] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] transition-colors"
       >
         Request This Tutor
       </button>
@@ -72,13 +72,13 @@ export function RequestTutorBox({
         >
           <div className="w-full max-w-md rounded-[8px] border border-[#E5E7EB] bg-white shadow-xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#FAF9F6] px-5 py-3.5">
-              <h3 className="text-base font-bold text-[#1E293B]">
+              <h3 className="text-base font-bold text-[#191D1F]">
                 Request {tutorName}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-[6px] p-1 text-[#475569] hover:text-[#1E293B]"
+                className="rounded-[6px] p-1 text-[#475569] hover:text-[#191D1F]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -87,8 +87,8 @@ export function RequestTutorBox({
             <div className="p-5">
               {sent ? (
                 <div className="py-4 text-center">
-                  <CheckCircle2 className="mx-auto h-10 w-10 text-[#059669]" />
-                  <p className="mt-3 text-base font-bold text-[#1E293B]">
+                  <CheckCircle2 className="mx-auto h-10 w-10 text-[#0F8014]" />
+                  <p className="mt-3 text-base font-bold text-[#191D1F]">
                     Inquiry sent to {tutorName}!
                   </p>
                   <p className="mt-1 text-sm text-[#475569]">
@@ -98,7 +98,7 @@ export function RequestTutorBox({
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="mt-5 rounded-[6px] bg-[#1E293B] px-4 py-2 text-sm font-semibold text-white"
+                    className="mt-5 rounded-[6px] bg-[#191D1F] px-4 py-2 text-sm font-semibold text-white"
                   >
                     Done
                   </button>
@@ -111,7 +111,7 @@ export function RequestTutorBox({
                     </p>
                   )}
                   <div>
-                    <label className="block text-xs font-semibold text-[#1E293B]">
+                    <label className="block text-xs font-semibold text-[#191D1F]">
                       Your Name *
                     </label>
                     <input
@@ -120,12 +120,12 @@ export function RequestTutorBox({
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
                       placeholder="Aarav Sharma"
-                      className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#1E293B]">
+                      <label className="block text-xs font-semibold text-[#191D1F]">
                         Phone *
                       </label>
                       <input
@@ -134,11 +134,11 @@ export function RequestTutorBox({
                         value={studentPhone}
                         onChange={(e) => setStudentPhone(e.target.value)}
                         placeholder="+91 98..."
-                        className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#1E293B]">
+                      <label className="block text-xs font-semibold text-[#191D1F]">
                         Email *
                       </label>
                       <input
@@ -147,25 +147,25 @@ export function RequestTutorBox({
                         value={studentEmail}
                         onChange={(e) => setStudentEmail(e.target.value)}
                         placeholder="you@email.com"
-                        className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1E293B]">
+                    <label className="block text-xs font-semibold text-[#191D1F]">
                       Preferred Mode
                     </label>
                     <select
                       value={preferredMode}
                       onChange={(e) => setPreferredMode(e.target.value)}
-                      className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
                     >
                       <option value="Online">Online</option>
                       <option value="In-Person">In-Person</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1E293B]">
+                    <label className="block text-xs font-semibold text-[#191D1F]">
                       Learning Goal / Message *
                     </label>
                     <textarea
@@ -174,13 +174,13 @@ export function RequestTutorBox({
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Topics you need help with and preferred timings..."
-                      className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={sending}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#0F8014] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] disabled:opacity-60"
                   >
                     <Send className="h-4 w-4" />
                     {sending ? "Sending Request..." : "Send Request"}

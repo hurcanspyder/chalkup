@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
 import { getActiveUser, getBackendMode } from "@/lib/db";
 
+export const metadata = {
+  title: "Sign In",
+  robots: { index: false, follow: true },
+};
+
 export const dynamic = "force-dynamic";
 
 export default async function SignInPage({

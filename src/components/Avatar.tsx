@@ -1,10 +1,10 @@
 import React from "react";
 
 const AVATAR_TONES = [
-  "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]",
-  "bg-[#D1FAE5] text-[#065F46] border-[#A7F3D0]",
-  "bg-[#E2E8F0] text-[#1E293B] border-[#CBD5E1]",
-  "bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]",
+  "bg-[#E6F3E2] text-[#0C6506] border-[#B7DCAA]",
+  "bg-[#D1FAE5] text-[#0C6506] border-[#B7DCAA]",
+  "bg-[#E2E8F0] text-[#191D1F] border-[#CBD5E1]",
+  "bg-[#E6F3E2] text-[#0C6506] border-[#B7DCAA]",
   "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]",
   "bg-[#F1F5F9] text-[#334155] border-[#E2E8F0]",
 ];

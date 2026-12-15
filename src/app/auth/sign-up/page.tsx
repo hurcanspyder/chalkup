@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
 import { getActiveUser, getBackendMode } from "@/lib/db";
 
+export const metadata = {
+  title: "Create an Account",
+  robots: { index: false, follow: true },
+};
+
 export const dynamic = "force-dynamic";
 
 export default async function SignUpPage({

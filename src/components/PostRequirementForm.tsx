@@ -113,10 +113,10 @@ export function PostRequirementForm() {
   if (publishedHeadline) {
     return (
       <div className="rounded-[8px] border border-emerald-200 bg-white p-8 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#059669]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#0F8014]">
           <CheckCircle2 className="h-6 w-6" />
         </div>
-        <h2 className="mt-4 text-xl font-bold text-[#1E293B]">
+        <h2 className="mt-4 text-xl font-bold text-[#191D1F]">
           Your tutoring requirement is now live!
         </h2>
         <p className="mt-2 text-sm text-[#475569] max-w-md mx-auto">
@@ -126,7 +126,7 @@ export function PostRequirementForm() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
-            className="rounded-[6px] bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309]"
+            className="rounded-[6px] bg-[#0F8014] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506]"
           >
             View on Live Job Board
           </Link>
@@ -137,7 +137,7 @@ export function PostRequirementForm() {
               setHeadline("");
               setDescription("");
             }}
-            className="rounded-[6px] border border-[#E5E7EB] bg-white px-5 py-2.5 text-sm font-semibold text-[#1E293B] hover:bg-[#FAF9F6]"
+            className="rounded-[6px] border border-[#E5E7EB] bg-white px-5 py-2.5 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
           >
             Post Another Requirement
           </button>
@@ -160,10 +160,10 @@ export function PostRequirementForm() {
       {/* Section 1: Private Contact Details */}
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[#1E293B]">
+          <h2 className="text-base font-bold text-[#191D1F]">
             1. Your Contact Details
           </h2>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#059669]">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F8014]">
             <Lock className="h-3.5 w-3.5" />
             Protected & masked publicly
           </span>
@@ -175,7 +175,7 @@ export function PostRequirementForm() {
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Full Name *
             </label>
             <input
@@ -184,12 +184,12 @@ export function PostRequirementForm() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Rohan Kulkarni"
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Phone Number (WhatsApp preferred) *
             </label>
             <input
@@ -198,12 +198,12 @@ export function PostRequirementForm() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+91 98450 12345"
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Email Address *
             </label>
             <input
@@ -212,7 +212,7 @@ export function PostRequirementForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="rohan.k@gmail.com"
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -222,19 +222,19 @@ export function PostRequirementForm() {
 
       {/* Section 2: Learning Need & Location */}
       <div>
-        <h2 className="text-base font-bold text-[#1E293B]">
+        <h2 className="text-base font-bold text-[#191D1F]">
           2. Learning Requirement
         </h2>
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Teaching Mode *
             </label>
             <select
               value={mode}
               onChange={(e) => setMode(e.target.value as RequestMode)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
               <option value="Online">Online (1-on-1 Live)</option>
               <option value="In-Person">In-Person / Home Tuition</option>
@@ -243,7 +243,7 @@ export function PostRequirementForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               City / Locality {mode === "Online" ? "(Optional)" : "*"}
             </label>
             <input
@@ -253,21 +253,21 @@ export function PostRequirementForm() {
               disabled={mode === "Online"}
               onChange={(e) => setCity(e.target.value)}
               placeholder="e.g. Bengaluru, Mumbai, Pune"
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] disabled:opacity-60 focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] disabled:opacity-60 focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
 
         {/* Subjects */}
         <div className="mt-4">
-          <label className="block text-sm font-semibold text-[#1E293B]">
+          <label className="block text-sm font-semibold text-[#191D1F]">
             Subject(s) Needed *
           </label>
           <div className="mt-1.5 flex flex-wrap gap-2">
             {subjects.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-semibold text-[#1E293B]"
+                className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-semibold text-[#191D1F]"
               >
                 {tag}
                 <button
@@ -294,12 +294,12 @@ export function PostRequirementForm() {
                 }
               }}
               placeholder="Type a subject and press Add (e.g. React, Calculus)"
-              className="flex-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="flex-1 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
             <button
               type="button"
               onClick={() => addSubject(subjectInput)}
-              className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-semibold text-[#1E293B] hover:bg-[#FAF9F6]"
+              className="inline-flex items-center gap-1 rounded-[6px] border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
             >
               <Plus className="h-4 w-4" />
               Add
@@ -312,7 +312,7 @@ export function PostRequirementForm() {
                 key={s}
                 type="button"
                 onClick={() => addSubject(s)}
-                className="rounded-[6px] border border-dashed border-[#E5E7EB] px-2 py-0.5 text-xs text-[#475569] hover:border-[#D97706] hover:text-[#1E293B]"
+                className="rounded-[6px] border border-dashed border-[#E5E7EB] px-2 py-0.5 text-xs text-[#475569] hover:border-[#0F8014] hover:text-[#191D1F]"
               >
                 + {s}
               </button>
@@ -322,7 +322,7 @@ export function PostRequirementForm() {
 
         {/* Headline */}
         <div className="mt-4">
-          <label className="block text-sm font-semibold text-[#1E293B]">
+          <label className="block text-sm font-semibold text-[#191D1F]">
             Requirement Headline *
           </label>
           <input
@@ -331,13 +331,13 @@ export function PostRequirementForm() {
             value={headline}
             onChange={(e) => setHeadline(e.target.value)}
             placeholder="e.g. Need help with Data Structures & C++ for semester exams"
-            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
 
         {/* Description */}
         <div className="mt-4">
-          <label className="block text-sm font-semibold text-[#1E293B]">
+          <label className="block text-sm font-semibold text-[#191D1F]">
             Detailed Description *
           </label>
           <textarea
@@ -346,24 +346,24 @@ export function PostRequirementForm() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Share your current level, exam/project timeline, and what you want to focus on..."
-            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Preferred Timings
             </label>
             <input
               type="text"
               value={preferredTimings}
               onChange={(e) => setPreferredTimings(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Student Level
             </label>
             <input
@@ -371,7 +371,7 @@ export function PostRequirementForm() {
               value={level}
               onChange={(e) => setLevel(e.target.value)}
               placeholder="e.g. Class 12 CBSE, B.Tech, Working Professional"
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -381,12 +381,12 @@ export function PostRequirementForm() {
 
       {/* Section 3: Budget */}
       <div>
-        <h2 className="text-base font-bold text-[#1E293B]">
+        <h2 className="text-base font-bold text-[#191D1F]">
           3. Your Tuition Budget (INR)
         </h2>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Budget Amount (₹) *
             </label>
             <div className="relative mt-1.5">
@@ -400,13 +400,13 @@ export function PostRequirementForm() {
                 step="10"
                 value={budgetAmount}
                 onChange={(e) => setBudgetAmount(e.target.value)}
-                className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-8 pr-3.5 text-sm font-semibold text-[#1E293B] tabular-nums focus:border-[#D97706] focus:bg-white focus:outline-none"
+                className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-8 pr-3.5 text-sm font-semibold text-[#191D1F] tabular-nums focus:border-[#0F8014] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Billing Frequency *
             </label>
             <select
@@ -414,7 +414,7 @@ export function PostRequirementForm() {
               onChange={(e) =>
                 setBudgetFrequency(e.target.value as BudgetFrequency)
               }
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
               <option value="Per Hour">Per Hour</option>
               <option value="Per Month">Per Month</option>
@@ -425,17 +425,17 @@ export function PostRequirementForm() {
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-4 py-2.5 text-xs text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-[#059669]" />
-            Posting is <strong className="text-[#1E293B]">100% free</strong> for students.
+            <ShieldCheck className="h-4 w-4 text-[#0F8014]" />
+            Posting is <strong className="text-[#191D1F]">100% free</strong> for students.
           </span>
           <span>
             Public badge preview:{" "}
-            <strong className="text-[#059669]">
+            <strong className="text-[#0F8014]">
               {Number.isFinite(parsedBudget) && parsedBudget > 0
                 ? formatBudgetBadge(parsedBudget, budgetFrequency)
                 : "—"}
             </strong>{" "}
-            • Tutor unlock fee: <strong className="text-[#1E293B]">{estimatedUnlockCost} Credits</strong>
+            • Tutor unlock fee: <strong className="text-[#191D1F]">{estimatedUnlockCost} Credits</strong>
           </span>
         </div>
       </div>
@@ -443,7 +443,7 @@ export function PostRequirementForm() {
       <div className="flex items-center justify-between pt-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#1E293B]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#191D1F]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Job Board
@@ -451,7 +451,7 @@ export function PostRequirementForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-[6px] bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 rounded-[6px] bg-[#0F8014] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] disabled:opacity-60 transition-colors"
         >
           <Send className="h-4 w-4" />
           {submitting ? "Publishing Requirement..." : "Publish Requirement"}

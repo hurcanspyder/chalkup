@@ -8,20 +8,23 @@ import { BuyCreditsModal } from "@/components/BuyCreditsModal";
 
 export const metadata: Metadata = {
   verification: {
-  google: "fDeY8XlGRvDzUkHfZgiykjjn-1xmPSoIK22k1pJwhkY",
-},
+    google: "fDeY8XlGRvDzUkHfZgiykjjn-1xmPSoIK22k1pJwhkY",
+  },
   metadataBase: new URL("https://chalkup.online"),
-  title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
+  title: {
+    default: "Chalkup — Find Tutors and Tutoring Students in India",
+    template: "%s | Chalkup",
+  },
   description:
-    "Connect directly with verified educators and motivated students across India. Browse live learning requirements, unlock verified leads, or book trusted 1-on-1 tutors.",
+    "Find online and in-person tutors, or connect with students seeking lessons across India. Explore subject-based tutor profiles and tutoring requests on Chalkup.",
   applicationName: "Chalkup",
   openGraph: {
     type: "website",
     url: "https://chalkup.online",
     siteName: "Chalkup",
-    title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
+    title: "Chalkup — Find Tutors and Tutoring Students in India",
     description:
-      "Connect directly with verified educators and motivated students across India.",
+      "Find tutors by subject or explore tutoring requests from students across India.",
     images: [
       {
         url: "/chalkup-logo.png",
@@ -35,7 +38,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
     description:
-      "Connect directly with verified educators and motivated students across India.",
+      "Find online and in-person tutors, or connect with students seeking lessons across India.",
     images: ["/chalkup-logo.png"],
   },
 };
@@ -70,7 +73,7 @@ export default async function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#FAF9F6] text-[#1E293B]">
+      <body className="min-h-full flex flex-col bg-[#FAF9F6] text-[#191D1F]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

@@ -133,30 +133,30 @@ export function StudentJobBoard({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-semibold text-[#475569]">
-              <Sparkles className="h-3.5 w-3.5 text-[#D97706]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#0F8014]" />
               Live Student Job Board
             </span>
-            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#1E293B] tracking-tight">
-              Connect directly with students actively looking for tutors.
+            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#191D1F] tracking-tight">
+              Find tutoring students and open tutor requests across India.
             </h1>
             <p className="mt-2 text-base text-[#475569] leading-relaxed">
-              Browse verified learning requirements across coding, school boards, competitive
-              exams, and languages. Unlock direct phone & WhatsApp contacts only for leads
-              that fit your expertise.
+              Browse student requests for coding, school subjects, exam preparation, and
+              languages. Filter by subject, location, budget, or online and in-person
+              teaching, then choose which tutoring leads fit your expertise.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/post-requirement"
-              className="inline-flex items-center gap-2 rounded-[6px] bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] transition-colors"
+              className="inline-flex items-center gap-2 rounded-[6px] bg-[#0F8014] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] transition-colors"
             >
               Post a Requirement
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/tutors"
-              className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#1E293B] hover:bg-[#FAF9F6] transition-colors"
+              className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6] transition-colors"
             >
               Browse Tutors
             </Link>
@@ -175,7 +175,7 @@ export function StudentJobBoard({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search subject, topic, or city (e.g. DSA, Bengaluru)..."
-              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#1E293B] placeholder:text-[#475569]/70 focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#191D1F] placeholder:text-[#475569]/70 focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -185,7 +185,7 @@ export function StudentJobBoard({
               value={selectedMode}
               onChange={(e) => setSelectedMode(e.target.value)}
               aria-label="Filter by mode"
-              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
               <option value="All">All Modes</option>
               <option value="Online">Online</option>
@@ -199,7 +199,7 @@ export function StudentJobBoard({
               value={selectedCity}
               onChange={(e) => setSelectedCity(e.target.value)}
               aria-label="Filter by city"
-              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
               {cities.map((c) => (
                 <option key={c} value={c}>
@@ -215,7 +215,7 @@ export function StudentJobBoard({
               value={budgetRange}
               onChange={(e) => setBudgetRange(e.target.value)}
               aria-label="Filter by budget range"
-              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+              className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
               <option value="all">All Budgets</option>
               <option value="under-400">Hourly: Under ₹400 / hr</option>
@@ -240,8 +240,8 @@ export function StudentJobBoard({
                 onClick={() => setSelectedSubject(subject)}
                 className={`rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? "bg-[#1E293B] text-white"
-                    : "bg-[#FAF9F6] text-[#475569] border border-[#E5E7EB] hover:text-[#1E293B]"
+                    ? "bg-[#191D1F] text-white"
+                    : "bg-[#FAF9F6] text-[#475569] border border-[#E5E7EB] hover:text-[#191D1F]"
                 }`}
               >
                 {subject}
@@ -255,7 +255,7 @@ export function StudentJobBoard({
       <div className="mt-6 flex items-center justify-between">
         <p className="text-sm font-medium text-[#475569]">
           Showing{" "}
-          <span className="font-bold text-[#1E293B] tabular-nums">
+          <span className="font-bold text-[#191D1F] tabular-nums">
             {filteredRequests.length}
           </span>{" "}
           {filteredRequests.length === 1 ? "student requirement" : "student requirements"}
@@ -274,7 +274,7 @@ export function StudentJobBoard({
               setSelectedCity("All");
               setBudgetRange("all");
             }}
-            className="text-xs font-semibold text-[#D97706] hover:underline"
+            className="text-xs font-semibold text-[#0F8014] hover:underline"
           >
             Clear all filters
           </button>
@@ -284,7 +284,7 @@ export function StudentJobBoard({
       {/* Student Requirements Feed */}
       {filteredRequests.length === 0 ? (
         <div className="mt-4 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
-          <p className="text-base font-semibold text-[#1E293B]">
+          <p className="text-base font-semibold text-[#191D1F]">
             No student requirements match your filters.
           </p>
           <p className="mt-1 text-sm text-[#475569]">
@@ -304,7 +304,7 @@ export function StudentJobBoard({
                   <div className="flex items-center gap-3 min-w-0">
                     <Avatar name={req.student_display_name} size="sm" />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1E293B] truncate">
+                      <p className="text-sm font-semibold text-[#191D1F] truncate">
                         {req.student_display_name}
                       </p>
                       <p className="flex items-center gap-1 text-xs text-[#475569]">
@@ -317,13 +317,13 @@ export function StudentJobBoard({
                   </div>
 
                   {/* Budget Badge in Emerald Green */}
-                  <span className="shrink-0 rounded-[6px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#059669] tabular-nums">
+                  <span className="shrink-0 rounded-[6px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#0F8014] tabular-nums">
                     {formatBudgetBadge(req.budget_amount, req.budget_frequency)}
                   </span>
                 </div>
 
                 {/* Headline & Description */}
-                <h2 className="mt-3.5 text-base font-bold text-[#1E293B] leading-snug">
+                <h2 className="mt-3.5 text-base font-bold text-[#191D1F] leading-snug">
                   {req.headline}
                 </h2>
                 <p className="mt-1.5 text-sm text-[#475569] line-clamp-2 leading-relaxed">
@@ -335,7 +335,7 @@ export function StudentJobBoard({
                   {req.subjects.map((subj) => (
                     <span
                       key={subj}
-                      className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2 py-0.5 text-xs font-medium text-[#1E293B]"
+                      className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2 py-0.5 text-xs font-medium text-[#191D1F]"
                     >
                       {subj}
                     </span>
@@ -349,13 +349,13 @@ export function StudentJobBoard({
                   <span>{formatRelativeTime(req.created_at)}</span>
                   <span>•</span>
                   {req.is_unlocked ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#059669]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#0F8014]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Unlocked
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#1E293B] tabular-nums">
-                      <Coins className="h-3.5 w-3.5 text-[#D97706]" />
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#191D1F] tabular-nums">
+                      <Coins className="h-3.5 w-3.5 text-[#0F8014]" />
                       {formatCredits(req.unlock_cost)} Credits to Unlock
                     </span>
                   )}
@@ -366,8 +366,8 @@ export function StudentJobBoard({
                   onClick={() => setActiveRequestId(req.id)}
                   className={`rounded-[6px] px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     req.is_unlocked
-                      ? "border border-emerald-200 bg-emerald-50 text-[#059669] hover:bg-emerald-100"
-                      : "bg-[#D97706] text-white hover:bg-[#B45309]"
+                      ? "border border-emerald-200 bg-emerald-50 text-[#0F8014] hover:bg-emerald-100"
+                      : "bg-[#0F8014] text-white hover:bg-[#0C6506]"
                   }`}
                 >
                   {req.is_unlocked
@@ -379,6 +379,53 @@ export function StudentJobBoard({
           ))}
         </div>
       )}
+
+      <section
+        aria-labelledby="marketplace-guide-heading"
+        className="mt-10 rounded-[8px] border border-[#E5E7EB] bg-white p-6 sm:p-8"
+      >
+        <h2
+          id="marketplace-guide-heading"
+          className="text-xl font-bold tracking-tight text-[#191D1F]"
+        >
+          Tutoring connections made clearer
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">
+          Chalkup helps tutors discover current student learning requests and helps learners
+          explore educator profiles. Browse opportunities for online tutoring or local,
+          in-person lessons in subjects such as mathematics, physics, programming, English,
+          and exam preparation.
+        </p>
+        <div className="mt-6 grid gap-5 sm:grid-cols-3">
+          <div>
+            <h3 className="text-sm font-bold text-[#191D1F]">
+              How can tutors find students?
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-[#475569]">
+              Browse open tutoring requests, then filter by subject, city, teaching mode,
+              and budget to find relevant opportunities.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#191D1F]">
+              Can learners find a tutor?
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-[#475569]">
+              Yes. Explore tutor profiles by subject and location, compare their teaching
+              details, and send an inquiry directly.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#191D1F]">
+              How are student contacts protected?
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-[#475569]">
+              Contact details are masked on public request cards and are revealed to tutors
+              only through the lead-unlock flow.
+            </p>
+          </div>
+        </div>
+      </section>
 
       <StudentDetailModal
         request={activeRequest}

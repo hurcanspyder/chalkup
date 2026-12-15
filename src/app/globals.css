@@ -4,11 +4,12 @@
   --bg-canvas: #faf9f6;
   --bg-card: #ffffff;
   --border-subtle: #e5e7eb;
-  --text-primary: #1e293b;
+  --text-primary: #191d1f;
   --text-secondary: #475569;
-  --accent-emerald: #059669;
-  --accent-amber: #d97706;
-  --accent-amber-hover: #b45309;
+  --accent-green: #0f8014;
+  --accent-green-hover: #0c6506;
+  --accent-green-soft: #e6f3e2;
+  --accent-green-border: #b7dcaa;
   --font-jakarta: "Plus Jakarta Sans";
   --font-source-sans: "Source Sans 3";
 }
@@ -23,7 +24,7 @@
 html,
 body {
   background-color: #faf9f6;
-  color: #1e293b;
+  color: #191d1f;
   font-family: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

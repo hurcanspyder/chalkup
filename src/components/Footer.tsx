@@ -21,16 +21,16 @@ export function Footer() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-5 text-sm text-[#475569]">
-          <Link href="/" className="hover:text-[#1E293B]">
+          <Link href="/" className="hover:text-[#191D1F]">
             Find Students
           </Link>
-          <Link href="/tutors" className="hover:text-[#1E293B]">
+          <Link href="/tutors" className="hover:text-[#191D1F]">
             Browse Tutors
           </Link>
-          <Link href="/post-requirement" className="hover:text-[#1E293B]">
+          <Link href="/post-requirement" className="hover:text-[#191D1F]">
             Post a Requirement
           </Link>
-          <Link href="/tutor/profile" className="hover:text-[#1E293B]">
+          <Link href="/tutor/profile" className="hover:text-[#191D1F]">
             Tutor Profile
           </Link>
         </div>

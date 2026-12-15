@@ -68,8 +68,8 @@ export function Header() {
                   href={item.href}
                   className={`rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#FAF9F6] text-[#1E293B] font-semibold"
-                      : "text-[#475569] hover:text-[#1E293B] hover:bg-[#FAF9F6]"
+                      ? "bg-[#FAF9F6] text-[#191D1F] font-semibold"
+                      : "text-[#475569] hover:text-[#191D1F] hover:bg-[#FAF9F6]"
                   }`}
                 >
                   {item.label}
@@ -86,9 +86,9 @@ export function Header() {
               type="button"
               onClick={() => openBuyCreditsModal()}
               title={`Signed in as ${user.full_name} — Click to view wallet & ledger`}
-              className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-1.5 text-sm font-semibold text-[#1E293B] hover:border-slate-300 transition-colors tabular-nums"
+              className="inline-flex items-center gap-2 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-1.5 text-sm font-semibold text-[#191D1F] hover:border-slate-300 transition-colors tabular-nums"
             >
-              <Coins className="h-4 w-4 text-[#D97706]" />
+              <Coins className="h-4 w-4 text-[#0F8014]" />
               <span>{formatCredits(creditsBalance)} Credits</span>
             </button>
           )}
@@ -97,7 +97,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => openBuyCreditsModal()}
-              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#D97706] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#B45309] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0F8014] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#0C6506] transition-colors"
             >
               <Plus className="h-4 w-4" />
               <span>Buy Credits</span>
@@ -126,7 +126,7 @@ export function Header() {
             ) : (
               <Link
                 href="/auth/sign-in"
-                className="rounded-[6px] border border-[#E5E7EB] px-3.5 py-1.5 text-sm font-semibold text-[#1E293B] hover:bg-[#FAF9F6]"
+                className="rounded-[6px] border border-[#E5E7EB] px-3.5 py-1.5 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
               >
                 Sign in
               </Link>
@@ -135,7 +135,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden rounded-[6px] border border-[#E5E7EB] p-1.5 text-[#475569] hover:text-[#1E293B]"
+            className="md:hidden rounded-[6px] border border-[#E5E7EB] p-1.5 text-[#475569] hover:text-[#191D1F]"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -162,7 +162,7 @@ export function Header() {
                 onClick={() => setMobileOpen(false)}
                 className={`block rounded-[6px] px-3 py-2 text-sm font-medium ${
                   active
-                    ? "bg-[#FAF9F6] text-[#1E293B] font-semibold"
+                    ? "bg-[#FAF9F6] text-[#191D1F] font-semibold"
                     : "text-[#475569] hover:bg-[#FAF9F6]"
                 }`}
               >

@@ -57,16 +57,17 @@ export function TutorDirectory({
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1E293B] tracking-tight">
-            Browse Verified Tutors
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#191D1F] tracking-tight">
+            Find a Tutor by Subject and Location
           </h1>
           <p className="mt-1.5 text-base text-[#475569]">
-            Compare subject specialists, hourly fees, credentials, and student reviews.
+            Explore online and in-person tutor profiles. Compare subjects, locations,
+            teaching details, hourly fees, and reviews.
           </p>
         </div>
         <Link
           href="/tutor/profile"
-          className="inline-flex items-center justify-center rounded-[6px] border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#1E293B] hover:bg-[#FAF9F6]"
+          className="inline-flex items-center justify-center rounded-[6px] border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
         >
           Create / Edit Your Tutor Profile
         </Link>
@@ -81,7 +82,7 @@ export function TutorDirectory({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by tutor name, degree, city, or skill..."
-            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -90,7 +91,7 @@ export function TutorDirectory({
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             aria-label="Filter tutors by subject"
-            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
             {allSubjects.map((s) => (
               <option key={s} value={s}>
@@ -105,7 +106,7 @@ export function TutorDirectory({
             value={mode}
             onChange={(e) => setMode(e.target.value)}
             aria-label="Filter tutors by teaching mode"
-            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
             <option value="All">All Modes</option>
             <option value="Online">Online</option>
@@ -118,7 +119,7 @@ export function TutorDirectory({
             value={maxFee}
             onChange={(e) => setMaxFee(e.target.value)}
             aria-label="Filter tutors by hourly rate"
-            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
             <option value="all">Any Fee</option>
             <option value="under-600">Under ₹600 / hr</option>
@@ -131,7 +132,7 @@ export function TutorDirectory({
       {/* Grid */}
       {filteredTutors.length === 0 ? (
         <div className="mt-6 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
-          <p className="text-base font-semibold text-[#1E293B]">
+          <p className="text-base font-semibold text-[#191D1F]">
             No tutors match these filters.
           </p>
         </div>
@@ -152,19 +153,19 @@ export function TutorDirectory({
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h2 className="text-base font-bold text-[#1E293B] truncate">
+                        <h2 className="text-base font-bold text-[#191D1F] truncate">
                           {tutor.full_name}
                         </h2>
                         {tutor.verified && (
                           <BadgeCheck
-                            className="h-4 w-4 text-[#059669] shrink-0"
+                            className="h-4 w-4 text-[#0F8014] shrink-0"
                             aria-label="Verified Tutor"
                           />
                         )}
                       </div>
                       <div className="mt-0.5 flex items-center gap-2 text-xs text-[#475569]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#1E293B]">
-                          <Star className="h-3.5 w-3.5 fill-[#D97706] text-[#D97706]" />
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#191D1F]">
+                          <Star className="h-3.5 w-3.5 fill-[#0F8014] text-[#0F8014]" />
                           {tutor.rating.toFixed(1)}
                         </span>
                         <span>({tutor.reviews_count} reviews)</span>
@@ -172,12 +173,12 @@ export function TutorDirectory({
                     </div>
                   </div>
 
-                  <span className="shrink-0 rounded-[6px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#059669] tabular-nums">
+                  <span className="shrink-0 rounded-[6px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#0F8014] tabular-nums">
                     ₹{formatInr(tutor.hourly_fee)}/hr
                   </span>
                 </div>
 
-                <p className="mt-3.5 text-sm font-semibold text-[#1E293B] leading-snug">
+                <p className="mt-3.5 text-sm font-semibold text-[#191D1F] leading-snug">
                   {tutor.headline}
                 </p>
                 <p className="mt-1.5 text-sm text-[#475569] line-clamp-2 leading-relaxed">
@@ -188,7 +189,7 @@ export function TutorDirectory({
                   {tutor.subjects.map((subj) => (
                     <span
                       key={subj}
-                      className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2 py-0.5 text-xs font-medium text-[#1E293B]"
+                      className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2 py-0.5 text-xs font-medium text-[#191D1F]"
                     >
                       {subj}
                     </span>
@@ -210,7 +211,7 @@ export function TutorDirectory({
 
                 <Link
                   href={`/tutors/${tutor.slug}`}
-                  className="rounded-[6px] bg-[#1E293B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#D97706] transition-colors"
+                  className="rounded-[6px] bg-[#191D1F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0F8014] transition-colors"
                 >
                   View Profile
                 </Link>

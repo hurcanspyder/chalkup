@@ -157,7 +157,7 @@ export function BuyCreditsModal() {
         description: `${data.packName} (${data.credits} Credits)`,
         order_id: data.orderId,
         prefill: data.prefill,
-        theme: { color: "#D97706" },
+        theme: { color: "#0F8014" },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -247,17 +247,17 @@ export function BuyCreditsModal() {
         <div className="flex items-start justify-between border-b border-[#E5E7EB] bg-[#FAF9F6] px-6 py-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#FEF3C7] text-[#D97706]">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#E6F3E2] text-[#0F8014]">
                 <Coins className="h-4 w-4" />
               </span>
-              <h2 id="buy-credits-title" className="text-lg font-bold text-[#1E293B]">
+              <h2 id="buy-credits-title" className="text-lg font-bold text-[#191D1F]">
                 Buy Chalkup Credits
               </h2>
             </div>
             <p className="mt-1 text-sm text-[#475569]">
-              Standard rate: <span className="font-semibold text-[#1E293B]">{CREDITS_PER_RUPEE} Credits = ₹1</span>{" "}
+              Standard rate: <span className="font-semibold text-[#191D1F]">{CREDITS_PER_RUPEE} Credits = ₹1</span>{" "}
               • Current wallet:{" "}
-              <span className="font-semibold text-[#059669] tabular-nums">
+              <span className="font-semibold text-[#0F8014] tabular-nums">
                 {formatCredits(creditsBalance)} Credits
               </span>
             </p>
@@ -265,7 +265,7 @@ export function BuyCreditsModal() {
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-[6px] p-1.5 text-[#475569] hover:bg-[#E5E7EB]/60 hover:text-[#1E293B] transition-colors"
+            className="rounded-[6px] p-1.5 text-[#475569] hover:bg-[#E5E7EB]/60 hover:text-[#191D1F] transition-colors"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -280,8 +280,8 @@ export function BuyCreditsModal() {
               onClick={() => setActiveTab("packs")}
               className={`py-3 text-sm font-semibold border-b-2 transition-colors ${
                 activeTab === "packs"
-                  ? "border-[#D97706] text-[#1E293B]"
-                  : "border-transparent text-[#475569] hover:text-[#1E293B]"
+                  ? "border-[#0F8014] text-[#191D1F]"
+                  : "border-transparent text-[#475569] hover:text-[#191D1F]"
               }`}
             >
               Credit Packs & Custom Top-Up
@@ -291,8 +291,8 @@ export function BuyCreditsModal() {
               onClick={() => setActiveTab("history")}
               className={`py-3 text-sm font-semibold border-b-2 transition-colors inline-flex items-center gap-1.5 ${
                 activeTab === "history"
-                  ? "border-[#D97706] text-[#1E293B]"
-                  : "border-transparent text-[#475569] hover:text-[#1E293B]"
+                  ? "border-[#0F8014] text-[#191D1F]"
+                  : "border-transparent text-[#475569] hover:text-[#191D1F]"
               }`}
             >
               <History className="h-3.5 w-3.5" />
@@ -318,7 +318,7 @@ export function BuyCreditsModal() {
 
           {successMsg && (
             <div className="mb-4 flex items-center gap-2.5 rounded-[6px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F8014]" />
               <span>{successMsg}</span>
             </div>
           )}
@@ -336,7 +336,7 @@ export function BuyCreditsModal() {
                     className="flex items-center justify-between rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-4 py-3"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-[#1E293B]">{tx.description}</p>
+                      <p className="text-sm font-semibold text-[#191D1F]">{tx.description}</p>
                       <p className="text-xs text-[#475569]">
                         {new Date(tx.created_at).toLocaleString("en-IN", {
                           day: "numeric",
@@ -350,7 +350,7 @@ export function BuyCreditsModal() {
                     <div className="text-right tabular-nums">
                       <p
                         className={`text-sm font-bold ${
-                          tx.amount_credits >= 0 ? "text-[#059669]" : "text-[#1E293B]"
+                          tx.amount_credits >= 0 ? "text-[#0F8014]" : "text-[#191D1F]"
                         }`}
                       >
                         {tx.amount_credits >= 0 ? "+" : ""}
@@ -372,16 +372,16 @@ export function BuyCreditsModal() {
                   <span className="inline-flex items-center gap-1 rounded-[6px] bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
                     Razorpay Test Checkout (Simulated Mode)
                   </span>
-                  <h3 className="mt-1.5 text-base font-bold text-[#1E293B]">
+                  <h3 className="mt-1.5 text-base font-bold text-[#191D1F]">
                     {simulatedOrder.packName}
                   </h3>
                   <p className="text-xs text-[#475569]">Order ID: {simulatedOrder.orderId}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-bold text-[#1E293B] tabular-nums">
+                  <p className="text-xl font-bold text-[#191D1F] tabular-nums">
                     ₹{formatInr(simulatedOrder.amountInr)}
                   </p>
-                  <p className="text-xs font-semibold text-[#059669] tabular-nums">
+                  <p className="text-xs font-semibold text-[#0F8014] tabular-nums">
                     +{formatCredits(simulatedOrder.credits)} Credits
                   </p>
                 </div>
@@ -405,11 +405,11 @@ export function BuyCreditsModal() {
                       onClick={() => setSimMethod(method.id as "upi" | "card" | "netbanking")}
                       className={`flex items-center justify-center gap-2 rounded-[6px] border px-3 py-2.5 text-sm font-medium transition-colors ${
                         active
-                          ? "border-[#D97706] bg-white text-[#1E293B] ring-1 ring-[#D97706]"
+                          ? "border-[#0F8014] bg-white text-[#191D1F] ring-1 ring-[#0F8014]"
                           : "border-[#E5E7EB] bg-white text-[#475569] hover:border-slate-300"
                       }`}
                     >
-                      <Icon className="h-4 w-4 text-[#D97706]" />
+                      <Icon className="h-4 w-4 text-[#0F8014]" />
                       {method.label}
                     </button>
                   );
@@ -433,7 +433,7 @@ export function BuyCreditsModal() {
                   type="button"
                   disabled={verifying || backendMode !== "local"}
                   onClick={handleConfirmSimulatedPayment}
-                  className="inline-flex items-center gap-2 rounded-[6px] bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-[6px] bg-[#0F8014] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
                 >
                   <Lock className="h-4 w-4" />
                   {verifying
@@ -457,25 +457,25 @@ export function BuyCreditsModal() {
                       onClick={() => setSelectedPackId(pack.id)}
                       className={`text-left rounded-[8px] border p-4 transition-all ${
                         selected
-                          ? "border-[#D97706] bg-[#FFFBEB]/60 ring-1 ring-[#D97706]"
+                          ? "border-[#0F8014] bg-[#FFFBEB]/60 ring-1 ring-[#0F8014]"
                           : "border-[#E5E7EB] bg-white hover:border-slate-300"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-[#1E293B]">{pack.name}</span>
+                        <span className="text-sm font-bold text-[#191D1F]">{pack.name}</span>
                         {pack.badge && (
-                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-[#059669]">
+                          <span className="inline-flex items-center gap-1 rounded-[6px] bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-[#0F8014]">
                             <Sparkles className="h-3 w-3" />
                             {pack.badge}
                           </span>
                         )}
                       </div>
                       <div className="mt-2 flex items-baseline justify-between">
-                        <span className="text-2xl font-bold text-[#1E293B] tabular-nums">
+                        <span className="text-2xl font-bold text-[#191D1F] tabular-nums">
                           {formatCredits(pack.totalCredits)}{" "}
                           <span className="text-sm font-semibold text-[#475569]">Credits</span>
                         </span>
-                        <span className="text-base font-bold text-[#059669] tabular-nums">
+                        <span className="text-base font-bold text-[#0F8014] tabular-nums">
                           ₹{formatInr(pack.amountInr)}
                         </span>
                       </div>
@@ -490,14 +490,14 @@ export function BuyCreditsModal() {
                 onClick={() => setSelectedPackId("custom")}
                 className={`mt-4 cursor-pointer rounded-[8px] border p-4 transition-all ${
                   selectedPackId === "custom"
-                    ? "border-[#D97706] bg-[#FFFBEB]/60 ring-1 ring-[#D97706]"
+                    ? "border-[#0F8014] bg-[#FFFBEB]/60 ring-1 ring-[#0F8014]"
                     : "border-[#E5E7EB] bg-[#FAF9F6] hover:border-slate-300"
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-[#1E293B]">
+                      <span className="text-sm font-bold text-[#191D1F]">
                         Custom Top-Up
                       </span>
                       <span className="text-xs text-[#475569]">
@@ -524,13 +524,13 @@ export function BuyCreditsModal() {
                           setSelectedPackId("custom");
                           setCustomRupees(e.target.value);
                         }}
-                        className="w-28 rounded-[6px] border border-[#E5E7EB] bg-white py-2 pl-7 pr-3 text-sm font-semibold text-[#1E293B] tabular-nums focus:border-[#D97706] focus:outline-none"
+                        className="w-28 rounded-[6px] border border-[#E5E7EB] bg-white py-2 pl-7 pr-3 text-sm font-semibold text-[#191D1F] tabular-nums focus:border-[#0F8014] focus:outline-none"
                         aria-label="Custom top-up amount in INR"
                       />
                     </div>
                     <div className="text-right min-w-[105px]">
                       <span className="block text-xs text-[#475569]">You receive</span>
-                      <span className="text-sm font-bold text-[#059669] tabular-nums">
+                      <span className="text-sm font-bold text-[#0F8014] tabular-nums">
                         {customCredits > 0 ? `${formatCredits(customCredits)} Credits` : "—"}
                       </span>
                     </div>
@@ -541,14 +541,14 @@ export function BuyCreditsModal() {
               {/* Footer Action */}
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#E5E7EB] pt-4">
                 <div className="flex items-center gap-2 text-xs text-[#475569]">
-                  <ShieldCheck className="h-4 w-4 text-[#059669]" />
+                  <ShieldCheck className="h-4 w-4 text-[#0F8014]" />
                   <span>Secured by Razorpay INR Checkout • Instant wallet credit</span>
                 </div>
                 <button
                   type="button"
                   disabled={loadingOrder || !selectedSummary.valid}
                   onClick={handleInitiateCheckout}
-                  className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#D97706] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#0F8014] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] disabled:opacity-50 transition-colors"
                 >
                   <CreditCard className="h-4 w-4" />
                   {loadingOrder

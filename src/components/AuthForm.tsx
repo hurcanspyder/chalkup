@@ -76,7 +76,7 @@ export function AuthForm({
 
   return (
     <div className="mx-auto max-w-md rounded-[8px] border border-[#E5E7EB] bg-white p-6 sm:p-8">
-      <h1 className="text-2xl font-extrabold tracking-tight text-[#1E293B]">
+      <h1 className="text-2xl font-extrabold tracking-tight text-[#191D1F]">
         {mode === "sign-in" ? "Welcome back" : "Create your Chalkup account"}
       </h1>
       <p className="mt-2 text-sm text-[#475569]">
@@ -110,22 +110,22 @@ export function AuthForm({
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         {mode === "sign-up" && (
           <>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               Full name
               <input
                 autoComplete="name"
                 required
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
-                className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#D97706] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#0F8014] focus:bg-white focus:outline-none"
               />
             </label>
-            <label className="block text-sm font-semibold text-[#1E293B]">
+            <label className="block text-sm font-semibold text-[#191D1F]">
               I’m joining as
               <select
                 value={role}
                 onChange={(event) => setRole(event.target.value as UserProfile["role"])}
-                className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#D97706] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#0F8014] focus:bg-white focus:outline-none"
               >
                 <option value="tutor">Tutor</option>
                 <option value="student">Student</option>
@@ -133,7 +133,7 @@ export function AuthForm({
             </label>
           </>
         )}
-        <label className="block text-sm font-semibold text-[#1E293B]">
+        <label className="block text-sm font-semibold text-[#191D1F]">
           Email
           <input
             type="email"
@@ -141,10 +141,10 @@ export function AuthForm({
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </label>
-        <label className="block text-sm font-semibold text-[#1E293B]">
+        <label className="block text-sm font-semibold text-[#191D1F]">
           Password
           <input
             type="password"
@@ -153,7 +153,7 @@ export function AuthForm({
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#D97706] focus:bg-white focus:outline-none"
+            className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2.5 font-normal focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
           {mode === "sign-up" && (
             <span className="mt-1 block text-xs font-normal text-[#64748B]">
@@ -164,7 +164,7 @@ export function AuthForm({
         <button
           type="submit"
           disabled={!configured || submitting}
-          className="w-full rounded-[6px] bg-[#D97706] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-[6px] bg-[#0F8014] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0C6506] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting
             ? "Please wait..."
@@ -178,7 +178,7 @@ export function AuthForm({
         {mode === "sign-in" ? "New to Chalkup?" : "Already have an account?"}{" "}
         <Link
           href={`${mode === "sign-in" ? "/auth/sign-up" : "/auth/sign-in"}?next=${encodeURIComponent(redirectPath)}`}
-          className="font-semibold text-[#B45309] hover:underline"
+          className="font-semibold text-[#0C6506] hover:underline"
         >
           {mode === "sign-in" ? "Create an account" : "Sign in"}
         </Link>

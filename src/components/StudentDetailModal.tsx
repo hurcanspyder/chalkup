@@ -105,7 +105,7 @@ export function StudentDetailModal({
             <Avatar name={request.student_display_name} size="md" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-[#1E293B]">
+                <span className="text-sm font-semibold text-[#191D1F]">
                   {request.student_display_name}
                 </span>
                 <span className="text-xs text-[#475569]">•</span>
@@ -123,7 +123,7 @@ export function StudentDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[6px] p-1.5 text-[#475569] hover:bg-[#E5E7EB]/60 hover:text-[#1E293B]"
+            className="rounded-[6px] p-1.5 text-[#475569] hover:bg-[#E5E7EB]/60 hover:text-[#191D1F]"
             aria-label="Close requirement details"
           >
             <X className="h-5 w-5" />
@@ -134,18 +134,18 @@ export function StudentDetailModal({
           {/* Headline & Budget */}
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center rounded-[6px] bg-emerald-50 border border-emerald-200 px-3 py-1 text-sm font-bold text-[#059669] tabular-nums">
+              <span className="inline-flex items-center rounded-[6px] bg-emerald-50 border border-emerald-200 px-3 py-1 text-sm font-bold text-[#0F8014] tabular-nums">
                 {formatBudgetBadge(request.budget_amount, request.budget_frequency)}
               </span>
 
               {request.is_unlocked ? (
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-[#059669]">
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-[#0F8014]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Contact Unlocked
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FAF9F6] border border-[#E5E7EB] px-2.5 py-1 text-xs font-semibold text-[#1E293B] tabular-nums">
-                  <Coins className="h-3.5 w-3.5 text-[#D97706]" />
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FAF9F6] border border-[#E5E7EB] px-2.5 py-1 text-xs font-semibold text-[#191D1F] tabular-nums">
+                  <Coins className="h-3.5 w-3.5 text-[#0F8014]" />
                   {formatCredits(request.unlock_cost)} Credits to Unlock
                 </span>
               )}
@@ -153,7 +153,7 @@ export function StudentDetailModal({
 
             <h2
               id="student-detail-title"
-              className="mt-3 text-xl font-bold text-[#1E293B] leading-snug"
+              className="mt-3 text-xl font-bold text-[#191D1F] leading-snug"
             >
               {request.headline}
             </h2>
@@ -171,7 +171,7 @@ export function StudentDetailModal({
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
                   Preferred Timings
                 </p>
-                <p className="mt-0.5 text-sm font-medium text-[#1E293B]">
+                <p className="mt-0.5 text-sm font-medium text-[#191D1F]">
                   {request.preferred_timings}
                 </p>
               </div>
@@ -182,7 +182,7 @@ export function StudentDetailModal({
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
                   Academic / Skill Level
                 </p>
-                <p className="mt-0.5 text-sm font-medium text-[#1E293B]">
+                <p className="mt-0.5 text-sm font-medium text-[#191D1F]">
                   {request.level}
                 </p>
               </div>
@@ -193,7 +193,7 @@ export function StudentDetailModal({
             {request.subjects.map((subject) => (
               <span
                 key={subject}
-                className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-[#1E293B]"
+                className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-2.5 py-1 text-xs font-medium text-[#191D1F]"
               >
                 {subject}
               </span>
@@ -211,16 +211,16 @@ export function StudentDetailModal({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {request.is_unlocked ? (
-                  <Unlock className="h-4 w-4 text-[#059669]" />
+                  <Unlock className="h-4 w-4 text-[#0F8014]" />
                 ) : (
                   <Lock className="h-4 w-4 text-[#475569]" />
                 )}
-                <h3 className="text-sm font-bold text-[#1E293B]">
+                <h3 className="text-sm font-bold text-[#191D1F]">
                   Student Contact Details
                 </h3>
               </div>
               <span className="inline-flex items-center gap-1 text-xs text-[#475569]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0F8014]" />
                 Verified Lead
               </span>
             </div>
@@ -238,9 +238,9 @@ export function StudentDetailModal({
                     <p className="text-xs text-[#475569]">Phone Number</p>
                     <a
                       href={`tel:${request.unlocked_contact.phone.replace(/\s+/g, "")}`}
-                      className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#1E293B] hover:text-[#059669]"
+                      className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#191D1F] hover:text-[#0F8014]"
                     >
-                      <Phone className="h-3.5 w-3.5 text-[#059669]" />
+                      <Phone className="h-3.5 w-3.5 text-[#0F8014]" />
                       {request.unlocked_contact.phone}
                     </a>
                   </div>
@@ -248,9 +248,9 @@ export function StudentDetailModal({
                     <p className="text-xs text-[#475569]">Email Address</p>
                     <a
                       href={`mailto:${request.unlocked_contact.email}`}
-                      className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#1E293B] hover:text-[#059669] break-all"
+                      className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#191D1F] hover:text-[#0F8014] break-all"
                     >
-                      <Mail className="h-3.5 w-3.5 text-[#059669] shrink-0" />
+                      <Mail className="h-3.5 w-3.5 text-[#0F8014] shrink-0" />
                       {request.unlocked_contact.email}
                     </a>
                   </div>
@@ -259,7 +259,7 @@ export function StudentDetailModal({
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <p className="text-xs text-[#475569]">
                     Full name:{" "}
-                    <span className="font-semibold text-[#1E293B]">
+                    <span className="font-semibold text-[#191D1F]">
                       {request.unlocked_contact.full_name}
                     </span>{" "}
                     • Permanently unlocked for your account
@@ -272,7 +272,7 @@ export function StudentDetailModal({
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-[6px] bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-[6px] bg-[#0F8014] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C6506] transition-colors"
                   >
                     <MessageCircle className="h-4 w-4" />
                     WhatsApp Chat
@@ -284,13 +284,13 @@ export function StudentDetailModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-[6px] border border-[#E5E7EB] bg-white px-3.5 py-2.5">
                     <p className="text-xs text-[#475569]">Phone Number (Protected)</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#1E293B] tracking-wide">
+                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#191D1F] tracking-wide">
                       {request.masked_phone}
                     </p>
                   </div>
                   <div className="rounded-[6px] border border-[#E5E7EB] bg-white px-3.5 py-2.5">
                     <p className="text-xs text-[#475569]">Email Address (Protected)</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#1E293B]">
+                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#191D1F]">
                       {request.masked_email}
                     </p>
                   </div>
@@ -299,7 +299,7 @@ export function StudentDetailModal({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-xs text-[#475569]">
                     Your balance:{" "}
-                    <span className="font-semibold text-[#1E293B] tabular-nums">
+                    <span className="font-semibold text-[#191D1F] tabular-nums">
                       {formatCredits(creditsBalance)} Credits
                     </span>
                     {!hasEnoughCredits && (
@@ -313,7 +313,7 @@ export function StudentDetailModal({
                     type="button"
                     disabled={unlocking}
                     onClick={handleUnlockContact}
-                    className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#B45309] disabled:opacity-60 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#0F8014] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0C6506] disabled:opacity-60 transition-colors"
                   >
                     <Unlock className="h-4 w-4" />
                     {unlocking
