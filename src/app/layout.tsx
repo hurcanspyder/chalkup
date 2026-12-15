@@ -7,6 +7,9 @@ import { Footer } from "@/components/Footer";
 import { BuyCreditsModal } from "@/components/BuyCreditsModal";
 
 export const metadata: Metadata = {
+  verification: {
+  google: "fDeY8XlGRvDzUkHfZgiykjjn-1xmPSoIK22k1pJwhkY",
+},
   metadataBase: new URL("https://chalkup.online"),
   title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
   description:
