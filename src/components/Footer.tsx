@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 export function Footer() {
@@ -6,9 +7,15 @@ export function Footer() {
     <footer className="border-t border-[#E5E7EB] bg-white mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <p className="font-[family-name:var(--font-jakarta)] text-base font-bold text-[#1E293B]">
-            Chalk<span className="text-[#D97706]">up</span>
-          </p>
+          <Link href="/" aria-label="Chalkup home">
+            <Image
+              src="/chalkup-logo.png"
+              alt="Chalkup"
+              width={204}
+              height={80}
+              className="h-10 w-auto"
+            />
+          </Link>
           <p className="mt-1 text-sm text-[#475569]">
             Direct peer-to-peer tutoring marketplace for verified educators and learners.
           </p>

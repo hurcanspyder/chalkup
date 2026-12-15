@@ -7,9 +7,42 @@ import { Footer } from "@/components/Footer";
 import { BuyCreditsModal } from "@/components/BuyCreditsModal";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://chalkup.online"),
   title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
   description:
     "Connect directly with verified educators and motivated students across India. Browse live learning requirements, unlock verified leads, or book trusted 1-on-1 tutors.",
+  applicationName: "Chalkup",
+  openGraph: {
+    type: "website",
+    url: "https://chalkup.online",
+    siteName: "Chalkup",
+    title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
+    description:
+      "Connect directly with verified educators and motivated students across India.",
+    images: [
+      {
+        url: "/chalkup-logo.png",
+        width: 1165,
+        height: 456,
+        alt: "Chalkup tutoring marketplace",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
+    description:
+      "Connect directly with verified educators and motivated students across India.",
+    images: ["/chalkup-logo.png"],
+  },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Chalkup",
+  url: "https://chalkup.online",
+  logo: "https://chalkup.online/icon.png",
 };
 
 export const dynamic = "force-dynamic";
@@ -35,6 +68,10 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-[#FAF9F6] text-[#1E293B]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <WalletProvider
           key={user?.id ?? "signed-out"}
           initialUser={user}

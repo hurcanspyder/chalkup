@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, Coins, LogOut, Menu, Plus, X } from "lucide-react";
+import { Coins, LogOut, Menu, Plus, X } from "lucide-react";
 import { formatCredits } from "@/lib/pricing";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useWallet } from "./WalletProvider";
@@ -44,12 +45,14 @@ export function Header() {
         {/* Left: Chalkup Wordmark */}
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#1E293B] text-white transition-colors group-hover:bg-[#D97706]">
-              <BookOpen className="h-4 w-4" />
-            </span>
-            <span className="font-[family-name:var(--font-jakarta)] text-xl font-extrabold tracking-tight text-[#1E293B]">
-              Chalk<span className="text-[#D97706]">up</span>
-            </span>
+            <Image
+              src="/chalkup-logo.png"
+              alt="Chalkup"
+              width={255}
+              height={100}
+              priority
+              className="h-11 w-auto transition-opacity group-hover:opacity-80"
+            />
           </Link>
 
           {/* Desktop Navigation */}

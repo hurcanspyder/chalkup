@@ -21,6 +21,9 @@ npm install
 npm run dev
 ```
 
+## Logo & Search Appearance
+The full wordmark is in `public/chalkup-logo.png` and is used in the site header/footer and social previews. App icons in `src/app/icon.png`, `src/app/apple-icon.png`, and `src/app/favicon.ico` provide the browser/search favicon. After deploying branding changes, add and verify `https://chalkup.online` in Google Search Console, submit the sitemap if available, and request indexing. Google chooses when to refresh its search result favicon; it may take days or weeks and is not guaranteed to appear immediately.
+
 ## Connecting Supabase & Razorpay
 1. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` from your Supabase project. The service-role key is server-only; never expose or commit it. The Supabase backend is enabled only when all three are present. If none are set, the app continues using the local demo store; if only some are set, startup/data access reports the missing variables rather than silently saving locally.
 2. In the Supabase SQL Editor, run `supabase/migrations/001_schema.sql`, then optionally `supabase/migrations/002_seed.sql` if you want the sample tutor/request records, and finally `supabase/migrations/003_auth.sql`. The seed includes fictional demo contact data. Keep this order for a new project; existing installations that already ran 001 and 002 can apply 003 directly.
