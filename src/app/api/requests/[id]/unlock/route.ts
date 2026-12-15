@@ -13,6 +13,9 @@ export async function POST(
         { status: 401 }
       );
     }
+    if (user.account_status === "suspended") {
+      return NextResponse.json({ error: "This account is currently suspended." }, { status: 403 });
+    }
     if (user.role !== "tutor") {
       return NextResponse.json(
         { error: "Only tutor accounts can unlock student contacts." },

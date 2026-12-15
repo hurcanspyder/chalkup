@@ -13,7 +13,12 @@ import {
   X,
 } from "lucide-react";
 import { calculateUnlockCost, formatBudgetBadge } from "@/lib/pricing";
-import type { BudgetFrequency, LearningCatalog, RequestMode } from "@/lib/types";
+import type {
+  BudgetFrequency,
+  ContactPreference,
+  LearningCatalog,
+  RequestMode,
+} from "@/lib/types";
 import { LearningSkillPicker } from "./LearningSkillPicker";
 
 export function PostRequirementForm({
@@ -25,6 +30,10 @@ export function PostRequirementForm({
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [contactPreferences, setContactPreferences] = useState<ContactPreference[]>([
+    "phone",
+    "email",
+  ]);
   const [mode, setMode] = useState<RequestMode>("Online");
   const [city, setCity] = useState("Bengaluru");
   const [subjectInput, setSubjectInput] = useState("");
@@ -84,6 +93,10 @@ export function PostRequirementForm({
       setErrorMsg("Please add at least one skill or subject.");
       return;
     }
+    if (contactPreferences.length === 0) {
+      setErrorMsg("Choose at least one way for instructors to contact you.");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -94,6 +107,7 @@ export function PostRequirementForm({
           fullName,
           phone,
           email,
+          contactPreferences,
           city: mode === "Online" ? "Online" : city,
           mode,
           subjects,
@@ -126,11 +140,11 @@ export function PostRequirementForm({
           <CheckCircle2 className="h-6 w-6" />
         </div>
         <h2 className="mt-4 text-xl font-bold text-[#191D1F]">
-          Your tutoring requirement is now live!
+          Your learning requirement is now live!
         </h2>
         <p className="mt-2 text-sm text-[#475569] max-w-md mx-auto">
-          “{publishedHeadline}” has been posted to the Chalkup job board. Your phone
-          number and email remain masked until a qualified tutor unlocks your contact.
+          “{publishedHeadline}” has been posted to ChalkUp. Your contact details stay
+          private until an instructor unlocks the lead.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
@@ -170,7 +184,7 @@ export function PostRequirementForm({
       <div>
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-[#191D1F]">
-            1. Your Contact Details
+            1. Learner Contact Details
           </h2>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0F8014]">
             <Lock className="h-3.5 w-3.5" />
@@ -178,8 +192,8 @@ export function PostRequirementForm({
           </span>
         </div>
         <p className="mt-1 text-xs text-[#475569]">
-          Only your first name and city appear on the public board. Your phone and email are
-          stored safely and never exposed until a tutor unlocks your lead.
+          Only your first name and location appear publicly. Contact details remain protected
+          until an instructor unlocks your lead.
         </p>
 
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -199,7 +213,7 @@ export function PostRequirementForm({
 
           <div>
             <label className="block text-sm font-semibold text-[#191D1F]">
-              Phone Number (WhatsApp preferred) *
+              Phone Number *
             </label>
             <input
               type="tel"
@@ -210,6 +224,38 @@ export function PostRequirementForm({
               className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
           </div>
+
+          <fieldset className="mt-4">
+            <legend className="block text-sm font-semibold text-[#191D1F]">
+              How may instructors contact you? *
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-4">
+              {([
+                ["phone", "Phone"],
+                ["whatsapp", "WhatsApp"],
+                ["email", "Email"],
+              ] as const).map(([preference, label]) => (
+                <label
+                  key={preference}
+                  className="inline-flex items-center gap-2 text-sm text-[#475569]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={contactPreferences.includes(preference)}
+                    onChange={() =>
+                      setContactPreferences((previous) =>
+                        previous.includes(preference)
+                          ? previous.filter((item) => item !== preference)
+                          : [...previous, preference]
+                      )
+                    }
+                    className="h-4 w-4 accent-[#0F8014]"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           <div>
             <label className="block text-sm font-semibold text-[#191D1F]">
@@ -246,7 +292,7 @@ export function PostRequirementForm({
               className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
               <option value="Online">Online (1-on-1 Live)</option>
-              <option value="In-Person">In-Person / Home Tuition</option>
+              <option value="In-Person">              In-Person</option>
               <option value="Hybrid">Hybrid (Online + In-Person)</option>
             </select>
           </div>
@@ -366,7 +412,7 @@ export function PostRequirementForm({
           </div>
           <div>
             <label className="block text-sm font-semibold text-[#191D1F]">
-              Student Level
+              Current Skill Level
             </label>
             <input
               type="text"
@@ -384,7 +430,7 @@ export function PostRequirementForm({
       {/* Section 3: Budget */}
       <div>
         <h2 className="text-base font-bold text-[#191D1F]">
-          3. Your Tuition Budget (INR)
+          3. Your Learning Budget (INR)
         </h2>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -428,7 +474,7 @@ export function PostRequirementForm({
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-4 py-2.5 text-xs text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-[#0F8014]" />
-            Posting is <strong className="text-[#191D1F]">100% free</strong> for students.
+            Posting is <strong className="text-[#191D1F]">100% free</strong> for learners.
           </span>
           <span>
             Public badge preview:{" "}
@@ -437,7 +483,7 @@ export function PostRequirementForm({
                 ? formatBudgetBadge(parsedBudget, budgetFrequency)
                 : "—"}
             </strong>{" "}
-            • Tutor unlock fee: <strong className="text-[#191D1F]">{estimatedUnlockCost} Credits</strong>
+            • Instructor lead-unlock fee: <strong className="text-[#191D1F]">{estimatedUnlockCost} Credits</strong>
           </span>
         </div>
       </div>
@@ -448,7 +494,7 @@ export function PostRequirementForm({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#191D1F]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Job Board
+          Back to Marketplace
         </Link>
         <button
           type="submit"

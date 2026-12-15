@@ -1,16 +1,16 @@
 import React from "react";
-import { getActiveUser, getLearningCatalog, listStudentRequests } from "@/lib/db";
-import { StudentJobBoard } from "@/components/StudentJobBoard";
+import { getActiveUser, getLearningCatalog, listFeaturedTutors, listStudentRequestPage } from "@/lib/db";
+import { MarketplaceHome } from "@/components/MarketplaceHome";
 
 export const metadata = {
-  title: "Find Tutoring Students and Tutor Leads in India",
+  title: "Find Instructors, Learn Skills, and Connect Across India",
   description:
-    "Browse tutoring requests from students across India. Filter by subject, city, teaching mode, and budget, or find a tutor for online and in-person lessons.",
+    "Explore instructor profiles, compare online and in-person tutoring, and browse learning requests by skill, location, teaching format, and budget on ChalkUp.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Find Tutoring Students and Tutors Across India",
+    title: "Find Instructors and Learning Opportunities Across India",
     description:
-      "Explore tutoring requests and tutor profiles by subject, city, and teaching format on Chalkup.",
+      "Compare educator profiles and browse current learner requirements by skill, location, rate, and teaching format on ChalkUp.",
     url: "https://chalkup.online/",
   },
 };
@@ -19,10 +19,11 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const user = await getActiveUser();
-  const [requests, catalog] = await Promise.all([
-    listStudentRequests({}, user?.id),
+  const [requestPage, catalog, instructors] = await Promise.all([
+    listStudentRequestPage({}, user?.id),
     getLearningCatalog(),
+    listFeaturedTutors(),
   ]);
 
-  return <StudentJobBoard initialRequests={requests} catalog={catalog} />;
+  return <MarketplaceHome initialPage={requestPage} catalog={catalog} instructors={instructors} />;
 }

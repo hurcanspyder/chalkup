@@ -5,7 +5,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/api/",
+      disallow: [
+        "/api/",
+        "/auth/",
+        "/admin",
+        "/dashboard",
+        "/learner/",
+        "/instructor/",
+        "/tutor/profile",
+      ],
     },
     sitemap: "https://chalkup.online/sitemap.xml",
   };

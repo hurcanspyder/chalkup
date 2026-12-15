@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Briefcase,
@@ -9,29 +9,70 @@ import {
   Star,
 } from "lucide-react";
 import { formatInstructorRate } from "@/lib/pricing";
-import type { TutorProfile } from "@/lib/types";
+import type { PublicTutorPage, PublicTutorProfile } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { VerificationBadges } from "./VerificationBadges";
 
 export function TutorDirectory({
-  initialTutors,
+  initialPage,
+  initialQuery = "",
+  initialSubject = "",
 }: {
-  initialTutors: TutorProfile[];
+  initialPage: PublicTutorPage;
+  initialQuery?: string;
+  initialSubject?: string;
 }) {
-  const [query, setQuery] = useState("");
-  const [subject, setSubject] = useState("All");
+  const [tutors, setTutors] = useState<PublicTutorProfile[]>(initialPage.tutors);
+  const [total, setTotal] = useState(initialPage.total);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [query, setQuery] = useState(initialQuery);
+  const [subject, setSubject] = useState(initialSubject || "All");
   const [mode, setMode] = useState("All");
   const [maxFee, setMaxFee] = useState("all");
+  const [city, setCity] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      const params = new URLSearchParams({ page: String(page), pageSize: String(initialPage.page_size) });
+      if (query.trim()) params.set("q", query.trim());
+      if (subject !== "All") params.set("subject", subject);
+      if (mode !== "All") params.set("mode", mode);
+      if (city.trim()) params.set("city", city.trim());
+      if (maxFee === "under-600") params.set("maxFee", "599");
+      if (maxFee === "600-800") {
+        params.set("minFee", "600");
+        params.set("maxFee", "800");
+      }
+      if (maxFee === "above-800") params.set("minFee", "801");
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const response = await fetch(`/api/tutors?${params.toString()}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "Could not load instructors.");
+        setTutors(result.tutors);
+        setTotal(result.total);
+      } catch (error) {
+        setLoadError(error instanceof Error ? error.message : "Could not load instructors.");
+      } finally {
+        setLoading(false);
+      }
+    }, query ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [city, initialPage.page_size, maxFee, mode, page, query, subject]);
 
   const allSubjects = useMemo(() => {
     const set = new Set<string>();
-    initialTutors.forEach((t) => t.subjects.forEach((s) => set.add(s)));
+    [...initialPage.tutors, ...tutors].forEach((t) => t.subjects.forEach((s) => set.add(s)));
+    if (initialSubject) set.add(initialSubject);
     return ["All", ...Array.from(set).sort()];
-  }, [initialTutors]);
+  }, [initialPage.tutors, initialSubject, tutors]);
 
   const filteredTutors = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return initialTutors.filter((t) => {
+    return tutors.filter((t) => {
       if (subject !== "All" && !t.subjects.includes(subject)) return false;
       if (mode === "Online" && t.teaching_mode !== "Online" && t.teaching_mode !== "Both") {
         return false;
@@ -51,7 +92,7 @@ export function TutorDirectory({
       }
       return true;
     });
-  }, [initialTutors, query, subject, mode, maxFee]);
+  }, [tutors, query, subject, mode, maxFee]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
@@ -75,21 +116,21 @@ export function TutorDirectory({
 
       {/* Filters */}
       <div className="mt-6 rounded-[8px] border border-[#E5E7EB] bg-white p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div className="md:col-span-5 relative">
+        <div className="md:col-span-4 relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#475569]" />
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setPage(1); setQuery(e.target.value); }}
             placeholder="Search by instructor name, qualification, city, or skill..."
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           />
         </div>
 
-        <div className="md:col-span-3">
+        <div className="md:col-span-2">
           <select
             value={subject}
-            onChange={(e) => setSubject(e.target.value)}
+            onChange={(e) => { setPage(1); setSubject(e.target.value); }}
             aria-label="Filter instructors by skill or subject"
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
@@ -104,7 +145,7 @@ export function TutorDirectory({
         <div className="md:col-span-2">
           <select
             value={mode}
-            onChange={(e) => setMode(e.target.value)}
+            onChange={(e) => { setPage(1); setMode(e.target.value); }}
             aria-label="Filter instructors by teaching mode"
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
@@ -115,9 +156,20 @@ export function TutorDirectory({
         </div>
 
         <div className="md:col-span-2">
+          <input
+            type="text"
+            value={city}
+            onChange={(e) => { setPage(1); setCity(e.target.value); }}
+            placeholder="City"
+            aria-label="Filter instructors by city"
+            className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div className="md:col-span-2">
           <select
             value={maxFee}
-            onChange={(e) => setMaxFee(e.target.value)}
+            onChange={(e) => { setPage(1); setMaxFee(e.target.value); }}
             aria-label="Filter instructors by rate"
             className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
           >
@@ -130,6 +182,9 @@ export function TutorDirectory({
       </div>
 
       {/* Grid */}
+      {loadError && <p role="alert" className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>}
+      {loading && <p className="mt-4 text-sm text-[#475569]" aria-live="polite">Updating instructor results…</p>}
+      <p className="mt-5 text-sm text-[#475569]">Showing {filteredTutors.length} of {total} instructors</p>
       {filteredTutors.length === 0 ? (
         <div className="mt-6 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
           <p className="text-base font-semibold text-[#191D1F]">
@@ -168,6 +223,15 @@ export function TutorDirectory({
                           </>
                         ) : (
                           <span>No reviews yet</span>
+                        )}
+                        {total > initialPage.page_size && (
+                          <nav className="mt-6 flex items-center justify-between" aria-label="Instructor pagination">
+                            <p className="text-sm text-[#475569]">Page {page} of {Math.ceil(total / initialPage.page_size)}</p>
+                            <div className="flex gap-2">
+                              <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Previous</button>
+                              <button type="button" disabled={page >= Math.ceil(total / initialPage.page_size) || loading} onClick={() => setPage((current) => current + 1)} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Next</button>
+                            </div>
+                          </nav>
                         )}
                       </div>
                       <VerificationBadges verifications={tutor.verification_statuses} />

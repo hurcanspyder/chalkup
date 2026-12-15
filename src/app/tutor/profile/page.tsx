@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function TutorProfilePage() {
   const user = await getActiveUser();
   if (!user) redirect("/auth/sign-in?next=%2Ftutor%2Fprofile");
+  if (user.account_status === "suspended") redirect("/auth/sign-in?error=suspended");
   if (user.role !== "tutor") redirect("/");
   const [tutor, catalog] = await Promise.all([
     getTutorByUserId(user.id),

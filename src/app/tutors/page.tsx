@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { listTutors } from "@/lib/db";
+import { listTutorPage } from "@/lib/db";
 import { TutorDirectory } from "@/components/TutorDirectory";
 
 export const metadata: Metadata = {
@@ -18,7 +18,17 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function TutorsPage() {
-  const tutors = await listTutors();
-  return <TutorDirectory initialTutors={tutors} />;
+export default async function TutorsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; subject?: string }>;
+}) {
+  const params = await searchParams;
+  const initialQuery = params.q?.slice(0, 100) ?? "";
+  const initialSubject = params.subject?.slice(0, 80) ?? "";
+  const initialPage = await listTutorPage({
+    query: initialQuery,
+    subject: initialSubject,
+  });
+  return <TutorDirectory initialPage={initialPage} initialQuery={initialQuery} initialSubject={initialSubject} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -16,18 +16,22 @@ import {
   formatCredits,
   formatRelativeTime,
 } from "@/lib/pricing";
-import type { LearningCatalog, StudentRequestPublic } from "@/lib/types";
+import type { LearningCatalog, StudentRequestPage, StudentRequestPublic } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { StudentDetailModal } from "./StudentDetailModal";
 
 export function StudentJobBoard({
-  initialRequests,
+  initialPage,
   catalog,
 }: {
-  initialRequests: StudentRequestPublic[];
+  initialPage: StudentRequestPage;
   catalog: LearningCatalog;
 }) {
-  const [requests, setRequests] = useState<StudentRequestPublic[]>(initialRequests);
+  const [requests, setRequests] = useState<StudentRequestPublic[]>(initialPage.requests);
+  const [total, setTotal] = useState(initialPage.total);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("All");
   const [selectedCategoryId, setSelectedCategoryId] = useState("All");
@@ -35,6 +39,57 @@ export function StudentJobBoard({
   const [selectedCity, setSelectedCity] = useState("All");
   const [budgetRange, setBudgetRange] = useState("all");
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      const params = new URLSearchParams({ page: String(page), pageSize: String(initialPage.page_size) });
+      if (searchQuery.trim()) params.set("q", searchQuery.trim());
+      if (selectedMode !== "All") params.set("mode", selectedMode);
+      if (selectedCity !== "All") params.set("location", selectedCity);
+      if (selectedCategoryId !== "All") {
+        const category = catalog.categories.find((item) => item.id === selectedCategoryId);
+        category?.skills.forEach((skill) => params.append("skill", skill.name));
+      } else if (selectedSubject !== "All") {
+        params.set("subject", selectedSubject);
+      }
+      if (budgetRange === "under-400") {
+        params.set("minBudget", "1");
+        params.set("maxBudget", "399");
+        params.set("budgetFrequency", "Per Hour");
+      } else if (budgetRange === "400-800") {
+        params.set("minBudget", "400");
+        params.set("maxBudget", "800");
+        params.set("budgetFrequency", "Per Hour");
+      } else if (budgetRange === "monthly-project") {
+        params.set("nonHourlyBudget", "true");
+      }
+
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const response = await fetch(`/api/requests?${params.toString()}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "Could not load requirements.");
+        setRequests(result.requests);
+        setTotal(result.total);
+      } catch (error) {
+        setLoadError(error instanceof Error ? error.message : "Could not load requirements.");
+      } finally {
+        setLoading(false);
+      }
+    }, searchQuery ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [
+    budgetRange,
+    catalog.categories,
+    initialPage.page_size,
+    page,
+    searchQuery,
+    selectedCategoryId,
+    selectedCity,
+    selectedMode,
+    selectedSubject,
+  ]);
 
   const cities = useMemo(() => {
     const unique = Array.from(new Set(requests.map((r) => r.city))).sort();
@@ -155,7 +210,7 @@ export function StudentJobBoard({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
+    <div id="requirements" className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
       {/* Editorial Hero Banner */}
       <section className="rounded-[8px] border border-[#E5E7EB] bg-white p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -164,9 +219,9 @@ export function StudentJobBoard({
               <Sparkles className="h-3.5 w-3.5 text-[#0F8014]" />
               Live Student Job Board
             </span>
-            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#191D1F] tracking-tight">
+            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[#191D1F] tracking-tight">
               Find tutoring students and open tutor requests across India.
-            </h1>
+            </h2>
             <p className="mt-2 text-base text-[#475569] leading-relaxed">
               Browse student requests for coding, school subjects, exam preparation, and
               languages. Filter by subject, location, budget, or online and in-person
@@ -201,7 +256,7 @@ export function StudentJobBoard({
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setPage(1); setSearchQuery(e.target.value); }}
               placeholder="Search subject, topic, or city (e.g. DSA, Bengaluru)..."
               className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] py-2 pl-9 pr-3 text-sm text-[#191D1F] placeholder:text-[#475569]/70 focus:border-[#0F8014] focus:bg-white focus:outline-none"
             />
@@ -211,7 +266,7 @@ export function StudentJobBoard({
           <div className="md:col-span-2">
             <select
               value={selectedMode}
-              onChange={(e) => setSelectedMode(e.target.value)}
+              onChange={(e) => { setPage(1); setSelectedMode(e.target.value); }}
               aria-label="Filter by mode"
               className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
@@ -225,7 +280,7 @@ export function StudentJobBoard({
           <div className="md:col-span-2">
             <select
               value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
+              onChange={(e) => { setPage(1); setSelectedCity(e.target.value); }}
               aria-label="Filter by city"
               className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
@@ -241,7 +296,7 @@ export function StudentJobBoard({
           <div className="md:col-span-3">
             <select
               value={budgetRange}
-              onChange={(e) => setBudgetRange(e.target.value)}
+              onChange={(e) => { setPage(1); setBudgetRange(e.target.value); }}
               aria-label="Filter by budget range"
               className="w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
             >
@@ -259,6 +314,7 @@ export function StudentJobBoard({
             <select
               value={selectedCategoryId}
               onChange={(event) => {
+                setPage(1);
                 setSelectedCategoryId(event.target.value);
                 setSelectedSubject("All");
               }}
@@ -287,7 +343,7 @@ export function StudentJobBoard({
               <button
                 key={subject}
                 type="button"
-                onClick={() => setSelectedSubject(subject)}
+                onClick={() => { setPage(1); setSelectedSubject(subject); }}
                 className={`rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
                     ? "bg-[#191D1F] text-white"
@@ -306,9 +362,9 @@ export function StudentJobBoard({
         <p className="text-sm font-medium text-[#475569]">
           Showing{" "}
           <span className="font-bold text-[#191D1F] tabular-nums">
-            {filteredRequests.length}
+            {total}
           </span>{" "}
-          {filteredRequests.length === 1 ? "student requirement" : "student requirements"}
+          {total === 1 ? "student requirement" : "student requirements"}
         </p>
         {(searchQuery ||
           selectedSubject !== "All" ||
@@ -319,6 +375,7 @@ export function StudentJobBoard({
           <button
             type="button"
             onClick={() => {
+              setPage(1);
               setSearchQuery("");
               setSelectedSubject("All");
               setSelectedCategoryId("All");
@@ -334,6 +391,8 @@ export function StudentJobBoard({
       </div>
 
       {/* Student Requirements Feed */}
+      {loadError && <p role="alert" className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>}
+      {loading && <p className="mt-4 text-sm text-[#475569]" aria-live="polite">Updating requirements…</p>}
       {filteredRequests.length === 0 ? (
         <div className="mt-4 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
           <p className="text-base font-semibold text-[#191D1F]">
@@ -410,6 +469,15 @@ export function StudentJobBoard({
                       <Coins className="h-3.5 w-3.5 text-[#0F8014]" />
                       {formatCredits(req.unlock_cost)} Credits to Unlock
                     </span>
+                  )}
+                  {total > initialPage.page_size && (
+                    <nav className="mt-6 flex items-center justify-between" aria-label="Requirements pagination">
+                      <p className="text-sm text-[#475569]">Page {page} of {Math.ceil(total / initialPage.page_size)}</p>
+                      <div className="flex gap-2">
+                        <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Previous</button>
+                        <button type="button" disabled={page >= Math.ceil(total / initialPage.page_size) || loading} onClick={() => setPage((current) => current + 1)} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Next</button>
+                      </div>
+                    </nav>
                   )}
                 </div>
 

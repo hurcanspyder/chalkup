@@ -17,7 +17,7 @@ export function Footer() {
             />
           </Link>
           <p className="mt-1 text-sm text-[#475569]">
-            Direct peer-to-peer tutoring marketplace for verified educators and learners.
+            Direct peer-to-peer learning marketplace for instructors and learners.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-5 text-sm text-[#475569]">
@@ -32,6 +32,9 @@ export function Footer() {
           </Link>
           <Link href="/tutor/profile" className="hover:text-[#191D1F]">
             Tutor Profile
+          </Link>
+          <Link href="/guides" className="hover:text-[#191D1F]">
+            Learning Guides
           </Link>
         </div>
       </div>

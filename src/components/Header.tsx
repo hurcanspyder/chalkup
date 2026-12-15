@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/tutors", label: "Find Instructors" },
   { href: "/post-requirement", label: "Post a Requirement" },
   { href: "/tutor/profile", label: "Instructor Profile" },
+  { href: "/guides", label: "Learning Guides" },
 ];
 
 export function Header() {
@@ -107,6 +108,12 @@ export function Header() {
           {backendMode === "supabase" &&
             (user ? (
               <>
+                <Link
+                  href="/dashboard"
+                  className="hidden sm:inline-flex rounded-[6px] border border-[#E5E7EB] px-3 py-1.5 text-sm font-semibold text-[#191D1F] hover:bg-[#FAF9F6]"
+                >
+                  Dashboard
+                </Link>
                 <span
                   title={`Signed in as ${user.full_name} (${user.email}) — Auth ID: ${user.id}`}
                   className="hidden lg:inline max-w-36 truncate text-sm text-[#475569]"
@@ -170,6 +177,15 @@ export function Header() {
               </Link>
             );
           })}
+          {backendMode === "supabase" && user && (
+            <Link
+              href="/dashboard"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-[6px] px-3 py-2 text-sm font-medium text-[#475569] hover:bg-[#FAF9F6]"
+            >
+              Dashboard
+            </Link>
+          )}
         </div>
       )}
     </header>

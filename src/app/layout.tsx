@@ -12,19 +12,19 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL("https://chalkup.online"),
   title: {
-    default: "Chalkup — Find Tutors and Tutoring Students in India",
+    default: "ChalkUp — Find Instructors and Learn New Skills",
     template: "%s | Chalkup",
   },
   description:
-    "Find online and in-person tutors, or connect with students seeking lessons across India. Explore subject-based tutor profiles and tutoring requests on Chalkup.",
+    "Explore instructor profiles, compare online and in-person teaching, and connect with learners through ChalkUp’s skill-based learning marketplace in India.",
   applicationName: "Chalkup",
   openGraph: {
     type: "website",
     url: "https://chalkup.online",
     siteName: "Chalkup",
-    title: "Chalkup — Find Tutors and Tutoring Students in India",
+    title: "ChalkUp — Find Instructors and Learn New Skills",
     description:
-      "Find tutors by subject or explore tutoring requests from students across India.",
+      "Compare educator profiles and browse current learning requirements by skill, location, and teaching format.",
     images: [
       {
         url: "/chalkup-logo.png",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Chalkup — Peer-to-Peer Tutoring Marketplace",
+    title: "ChalkUp — Peer-to-Peer Learning Marketplace",
     description:
       "Find online and in-person tutors, or connect with students seeking lessons across India.",
     images: ["/chalkup-logo.png"],

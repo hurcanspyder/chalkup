@@ -16,6 +16,7 @@ import { formatInstructorRate } from "@/lib/pricing";
 import { Avatar } from "@/components/Avatar";
 import { RequestTutorBox } from "@/components/RequestTutorBox";
 import { VerificationBadges } from "@/components/VerificationBadges";
+import { InstructorProfileActions } from "@/components/InstructorProfileActions";
 
 export const dynamic = "force-dynamic";
 
@@ -277,6 +278,10 @@ export default async function PublicTutorProfilePage({
                 {tutor.teaching_mode} • {tutor.city}
               </p>
             </div>
+          </div>
+
+          <div className="pt-2">
+            <InstructorProfileActions instructorProfileId={tutor.id} slug={tutor.slug} />
           </div>
 
           <div className="pt-2">

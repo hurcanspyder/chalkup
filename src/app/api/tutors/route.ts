@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getActiveUser,
-  listTutors,
+  listTutorPage,
   saveTutorAvatarFile,
   upsertTutorProfile,
 } from "@/lib/db";
@@ -65,14 +65,15 @@ function parsePortfolioItems(value: unknown): InstructorPortfolioItem[] | null |
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const tutors = await listTutors({
+    const tutors = await listTutorPage({
       subject: searchParams.get("subject") ?? undefined,
       mode: searchParams.get("mode") ?? undefined,
       city: searchParams.get("city") ?? undefined,
       query: searchParams.get("q") ?? undefined,
+      minFee: searchParams.get("minFee") ? Number(searchParams.get("minFee")) : undefined,
       maxFee: searchParams.get("maxFee") ? Number(searchParams.get("maxFee")) : undefined,
-    });
-    return NextResponse.json({ tutors });
+    }, Number(searchParams.get("page") ?? 1), Number(searchParams.get("pageSize") ?? 12));
+    return NextResponse.json(tutors);
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load tutors" },

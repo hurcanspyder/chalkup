@@ -38,6 +38,7 @@ export function StudentDetailModal({
   ) => void;
 }) {
   const {
+    user,
     creditsBalance,
     openBuyCreditsModal,
     updateBalanceLocal,
@@ -46,6 +47,13 @@ export function StudentDetailModal({
 
   const [unlocking, setUnlocking] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [responseMessage, setResponseMessage] = useState("");
+  const [sendingResponse, setSendingResponse] = useState(false);
+  const [responseSent, setResponseSent] = useState(false);
+  const [reportReason, setReportReason] = useState("inaccurate");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reporting, setReporting] = useState(false);
+  const [reported, setReported] = useState(false);
 
   if (!request) return null;
 
@@ -88,6 +96,49 @@ export function StudentDetailModal({
       setErrorMsg(err instanceof Error ? err.message : "Failed to unlock contact");
     } finally {
       setUnlocking(false);
+    }
+  }
+
+  async function handleSendResponse(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!request) return;
+    setErrorMsg(null);
+    setSendingResponse(true);
+    try {
+      const response = await fetch(`/api/requirements/${request.id}/responses`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: responseMessage }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not send your response.");
+      setResponseSent(true);
+      setResponseMessage("");
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Could not send your response.");
+    } finally {
+      setSendingResponse(false);
+    }
+  }
+
+  async function handleReportRequirement(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!request) return;
+    setErrorMsg(null);
+    setReporting(true);
+    try {
+      const response = await fetch(`/api/requests/${request.id}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: reportReason, details: reportDetails }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not report this requirement.");
+      setReported(true);
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Could not report this requirement.");
+    } finally {
+      setReporting(false);
     }
   }
 
@@ -200,6 +251,56 @@ export function StudentDetailModal({
             ))}
           </div>
 
+          {user?.role === "tutor" && (
+            <section className="rounded-[8px] border border-[#E5E7EB] bg-white p-4">
+              <h3 className="text-sm font-bold text-[#191D1F]">Respond to this requirement</h3>
+              <p className="mt-1 text-xs text-[#475569]">Introduce your relevant experience and how you would approach the learner’s goal.</p>
+              {responseSent ? (
+                <p className="mt-3 rounded-md bg-emerald-50 p-3 text-sm font-medium text-emerald-800">Your response was sent. The learner can review it in their dashboard.</p>
+              ) : (
+                <form onSubmit={handleSendResponse} className="mt-3 space-y-2">
+                  <label htmlFor="requirement-response" className="sr-only">Your message to the learner</label>
+                  <textarea
+                    id="requirement-response"
+                    rows={3}
+                    maxLength={2000}
+                    required
+                    value={responseMessage}
+                    onChange={(event) => setResponseMessage(event.target.value)}
+                    placeholder="Share your relevant teaching experience and availability..."
+                    className="w-full rounded-md border border-[#E5E7EB] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#0F8014] focus:outline-none"
+                  />
+                  <button type="submit" disabled={sendingResponse} className="rounded-md bg-[#191D1F] px-3 py-2 text-sm font-semibold text-white hover:bg-[#0F8014] disabled:opacity-50">
+                    {sendingResponse ? "Sending…" : "Send instructor response"}
+                  </button>
+                </form>
+              )}
+            </section>
+          )}
+
+          {user?.role === "tutor" && (
+            <details className="rounded-[8px] border border-[#E5E7EB] bg-white p-4">
+              <summary className="cursor-pointer text-sm font-semibold text-[#475569]">Report this requirement</summary>
+              {reported ? (
+                <p className="mt-3 text-sm text-emerald-800">Thanks. Your report was sent to the ChalkUp team.</p>
+              ) : (
+                <form onSubmit={handleReportRequirement} className="mt-3 space-y-2">
+                  <label htmlFor="lead-report-reason" className="sr-only">Report reason</label>
+                  <select id="lead-report-reason" value={reportReason} onChange={(event) => setReportReason(event.target.value)} className="w-full rounded-md border border-[#E5E7EB] px-3 py-2 text-sm">
+                    <option value="closed">The lead is already closed</option>
+                    <option value="inaccurate">Information appears inaccurate</option>
+                    <option value="duplicate">Duplicate requirement</option>
+                    <option value="spam">Spam or abusive content</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <label htmlFor="lead-report-details" className="sr-only">Additional report details</label>
+                  <textarea id="lead-report-details" rows={2} maxLength={1000} value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} placeholder="Optional details for the moderation team" className="w-full rounded-md border border-[#E5E7EB] px-3 py-2 text-sm" />
+                  <button type="submit" disabled={reporting} className="rounded-md border border-[#E5E7EB] px-3 py-2 text-sm font-semibold disabled:opacity-50">{reporting ? "Submitting…" : "Submit report"}</button>
+                </form>
+              )}
+            </details>
+          )}
+
           {/* Protected Contact Details Box */}
           <div
             className={`rounded-[8px] border p-5 ${
@@ -221,7 +322,7 @@ export function StudentDetailModal({
               </div>
               <span className="inline-flex items-center gap-1 text-xs text-[#475569]">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#0F8014]" />
-                Verified Lead
+                Private details protected
               </span>
             </div>
 

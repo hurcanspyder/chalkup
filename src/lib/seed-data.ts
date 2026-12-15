@@ -1,5 +1,8 @@
 import type {
   CreditTransaction,
+  ContactPreference,
+  MarketplaceNotification,
+  RequirementResponseSummary,
   StudentPrivateContact,
   StudentRequestPublic,
   TutorInquiry,
@@ -11,18 +14,54 @@ import type {
 
 export const DEMO_TUTOR_USER_ID = "11111111-1111-4111-8111-111111111101";
 
+export interface LocalStudentRequest extends Omit<
+  StudentRequestPublic,
+  "is_unlocked" | "masked_phone" | "masked_email" | "unlocked_contact"
+> {
+  learner_user_id?: string | null;
+  contact_preferences?: ContactPreference[];
+}
+
+export type LocalRequirementResponse = Omit<
+  RequirementResponseSummary,
+  "instructor_name" | "instructor_slug" | "instructor_avatar_url"
+>;
+
+export interface LocalSavedInstructor {
+  learner_user_id: string;
+  instructor_profile_id: string;
+  created_at: string;
+}
+
+export interface LocalNotification extends MarketplaceNotification {
+  user_id: string;
+}
+
+export interface LocalLeadReport {
+  id: string;
+  reporter_user_id: string;
+  requirement_id: string;
+  reason: "closed" | "inaccurate" | "duplicate" | "spam" | "other";
+  details: string | null;
+  status: "pending" | "reviewed" | "dismissed";
+  created_at: string;
+}
+
 export interface LocalDatabaseState {
   profiles: UserProfile[];
   tutor_profiles: TutorProfile[];
   tutor_reviews: TutorReview[];
-  student_requests: Omit<
-    StudentRequestPublic,
-    "is_unlocked" | "masked_phone" | "masked_email" | "unlocked_contact"
-  >[];
+  student_requests: LocalStudentRequest[];
   student_private_contacts: StudentPrivateContact[];
   unlocked_contacts: UnlockedContactRecord[];
   credit_transactions: CreditTransaction[];
   tutor_inquiries: TutorInquiry[];
+  requirement_responses: LocalRequirementResponse[];
+  saved_instructors: LocalSavedInstructor[];
+  notifications: LocalNotification[];
+  lead_reports: LocalLeadReport[];
+  profile_views: Array<{ instructor_profile_id: string; viewed_at: string }>;
+  featured_instructors: Array<{ instructor_profile_id: string; display_order: number }>;
 }
 
 export function createSeedData(): LocalDatabaseState {
@@ -557,5 +596,11 @@ export function createSeedData(): LocalDatabaseState {
     unlocked_contacts: [],
     credit_transactions,
     tutor_inquiries: [],
+    requirement_responses: [],
+    saved_instructors: [],
+    notifications: [],
+    lead_reports: [],
+    profile_views: [],
+    featured_instructors: [],
   };
 }
