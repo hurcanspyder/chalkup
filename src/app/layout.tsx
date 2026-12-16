@@ -12,6 +12,14 @@ export const metadata: Metadata = {
     google: "fDeY8XlGRvDzUkHfZgiykjjn-1xmPSoIK22k1pJwhkY",
   },
   metadataBase: new URL("https://chalkup.online"),
+  icons: {
+    icon: [
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+  },
   title: {
     default: "ChalkUp — Find Instructors and Learn New Skills",
     template: "%s | Chalkup",
@@ -49,7 +57,7 @@ const organizationJsonLd = {
   "@type": "Organization",
   name: "Chalkup",
   url: "https://chalkup.online",
-  logo: "https://chalkup.online/icon.png",
+  logo: "https://chalkup.online/chalkup-logo.png",
 };
 
 export const dynamic = "force-dynamic";
