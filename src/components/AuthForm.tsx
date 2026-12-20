@@ -42,13 +42,7 @@ export function AuthForm({
     setSubmitting(true);
     try {
       if (mode === "sign-up") {
-        const isLocalhost =
-          window.location.hostname === "localhost" ||
-          window.location.hostname === "127.0.0.1";
-        const confirmationUrl = new URL(
-          "/auth/callback",
-          isLocalhost ? window.location.origin : SITE_URL
-        );
+        const confirmationUrl = new URL("/auth/callback", SITE_URL);
         confirmationUrl.searchParams.set("next", redirectPath);
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
