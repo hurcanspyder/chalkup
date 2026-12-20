@@ -5,6 +5,7 @@ import {
   saveTutorAvatarFile,
   upsertTutorProfile,
 } from "@/lib/db";
+import { isValidInstructorLocation } from "@/lib/india-locations";
 import { parseSkillIds } from "@/lib/skill-input";
 import type {
   InstructorPortfolioItem,
@@ -244,6 +245,17 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    const cleanCity = city.trim();
+    const cleanState = state.trim();
+    if (
+      !isValidInstructorLocation(cleanCity, cleanState) ||
+      (cleanCity.toLocaleLowerCase() === "online" && teachingMode !== "Online")
+    ) {
+      return NextResponse.json(
+        { error: "Choose a valid city and state from the location lists." },
+        { status: 400 }
+      );
+    }
 
     const saved = await upsertTutorProfile(user.id, {
       fullName,
@@ -256,8 +268,8 @@ export async function POST(req: NextRequest) {
       sessionDurationMinutes:
         pricingUnit === "session" ? sessionDurationMinutes : null,
       teachingMode,
-      city: city || "Online",
-      state,
+      city: cleanCity,
+      state: cleanState,
       pincode,
       serviceAreas,
       categoryDetails: specialistDetails ? { details: specialistDetails } : {},

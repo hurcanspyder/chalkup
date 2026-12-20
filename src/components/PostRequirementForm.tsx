@@ -19,7 +19,12 @@ import type {
   LearningCatalog,
   RequestMode,
 } from "@/lib/types";
+import {
+  formatIndianLocation,
+  getIndianStateForCity,
+} from "@/lib/india-locations";
 import { LearningSkillPicker } from "./LearningSkillPicker";
+import { IndiaLocationPicker } from "./IndiaLocationPicker";
 
 export function PostRequirementForm({
   catalog,
@@ -36,6 +41,7 @@ export function PostRequirementForm({
   ]);
   const [mode, setMode] = useState<RequestMode>("Online");
   const [city, setCity] = useState("Bengaluru");
+  const [state, setState] = useState(getIndianStateForCity("Bengaluru") ?? "");
   const [subjectInput, setSubjectInput] = useState("");
   const [subjects, setSubjects] = useState<string[]>([]);
   const [skillIds, setSkillIds] = useState<string[]>([]);
@@ -97,6 +103,12 @@ export function PostRequirementForm({
       setErrorMsg("Choose at least one way for instructors to contact you.");
       return;
     }
+    const requestCity =
+      mode === "Online" ? "Online" : formatIndianLocation(city, state);
+    if (mode !== "Online" && !requestCity) {
+      setErrorMsg("Choose a city and state from the location lists.");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -108,7 +120,7 @@ export function PostRequirementForm({
           phone,
           email,
           contactPreferences,
-          city: mode === "Online" ? "Online" : city,
+          city: requestCity,
           mode,
           subjects,
           headline,
@@ -297,20 +309,24 @@ export function PostRequirementForm({
             </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-[#191D1F]">
-              City / Locality {mode === "Online" ? "(Optional)" : "*"}
-            </label>
-            <input
-              type="text"
-              required={mode !== "Online"}
-              value={mode === "Online" ? "Online" : city}
-              disabled={mode === "Online"}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder="e.g. Bengaluru, Mumbai, Pune"
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] disabled:opacity-60 focus:border-[#0F8014] focus:bg-white focus:outline-none"
-            />
-          </div>
+          {mode === "Online" ? (
+            <div className="rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-3 text-sm text-[#475569]">
+              <p className="font-semibold text-[#191D1F]">Location</p>
+              <p className="mt-1">Online lessons do not require a city or state.</p>
+            </div>
+          ) : (
+            <div className="sm:col-span-2">
+              <IndiaLocationPicker
+                idPrefix="learner-location"
+                city={city}
+                state={state}
+                onChange={(nextCity, nextState) => {
+                  setCity(nextCity);
+                  setState(nextState);
+                }}
+              />
+            </div>
+          )}
         </div>
 
         {/* Subjects */}

@@ -20,8 +20,13 @@ import type {
   TeachingMode,
   TutorProfile,
 } from "@/lib/types";
+import {
+  getIndianStateForCity,
+  isValidInstructorLocation,
+} from "@/lib/india-locations";
 import { Avatar } from "./Avatar";
 import { LearningSkillPicker } from "./LearningSkillPicker";
+import { IndiaLocationPicker } from "./IndiaLocationPicker";
 import { useWallet } from "./WalletProvider";
 
 export function TutorProfileForm({
@@ -40,6 +45,8 @@ export function TutorProfileForm({
     updateBalanceLocal,
     refreshWallet,
   } = useWallet();
+  const initialCity = initialTutor?.city || "Bengaluru";
+  const initialCityIsOnline = initialCity.trim().toLocaleLowerCase() === "online";
 
   const [fullName, setFullName] = useState(
     initialTutor?.full_name || user?.full_name || ""
@@ -70,8 +77,12 @@ export function TutorProfileForm({
   const [teachingMode, setTeachingMode] = useState<TeachingMode>(
     initialTutor?.teaching_mode || "Both"
   );
-  const [city, setCity] = useState(initialTutor?.city || "Bengaluru");
-  const [state, setState] = useState(initialTutor?.state ?? "");
+  const [city, setCity] = useState(initialCity);
+  const [state, setState] = useState(
+    initialCityIsOnline
+      ? ""
+      : initialTutor?.state?.trim() || getIndianStateForCity(initialCity) || "Karnataka"
+  );
   const [pincode, setPincode] = useState(initialTutor?.pincode ?? "");
   const [serviceAreasText, setServiceAreasText] = useState(
     initialTutor?.service_areas?.join(", ") ?? ""
@@ -183,6 +194,10 @@ export function TutorProfileForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!isValidInstructorLocation(city, state)) {
+      setErrorMsg("Choose a city and state from the location lists.");
+      return;
+    }
     setSaving(true);
     setSuccessMsg(null);
     setErrorMsg(null);
@@ -492,27 +507,16 @@ export function TutorProfileForm({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm font-semibold text-[#191D1F]">
-              City
-            </label>
-            <input
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-semibold text-[#191D1F]">
-              State
-            </label>
-            <input
-              type="text"
-              value={state}
-              onChange={(e) => setState(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"
+          <div className="sm:col-span-2">
+            <IndiaLocationPicker
+              idPrefix="instructor-location"
+              city={city}
+              state={state}
+              allowOnline={teachingMode === "Online"}
+              onChange={(nextCity, nextState) => {
+                setCity(nextCity);
+                setState(nextState);
+              }}
             />
           </div>
 
@@ -523,7 +527,7 @@ export function TutorProfileForm({
             <input
               type="text"
               inputMode="numeric"
-              maxLength={10}
+              maxLength={6}
               value={pincode}
               onChange={(e) => setPincode(e.target.value)}
               className="mt-1.5 w-full rounded-[6px] border border-[#E5E7EB] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#191D1F] focus:border-[#0F8014] focus:bg-white focus:outline-none"

@@ -5,6 +5,7 @@ import {
   getBackendMode,
   listStudentRequestPage,
 } from "@/lib/db";
+import { parseIndianLocationLabel } from "@/lib/india-locations";
 import { parseSkillIds } from "@/lib/skill-input";
 import type { BudgetFrequency, ContactPreference, RequestMode } from "@/lib/types";
 
@@ -143,6 +144,24 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json({ error: "Choose a valid mode and budget frequency." }, { status: 400 });
     }
+    let resolvedCity = "Online";
+    if (mode === "Online") {
+      if (city && city.toLocaleLowerCase() !== "online") {
+        return NextResponse.json(
+          { error: "Online learning does not need a city or state." },
+          { status: 400 }
+        );
+      }
+    } else {
+      const location = parseIndianLocationLabel(city);
+      if (!location) {
+        return NextResponse.json(
+          { error: "Choose a valid city and state from the location lists." },
+          { status: 400 }
+        );
+      }
+      resolvedCity = `${location.city}, ${location.state}`;
+    }
     if (!contactPreferences) {
       return NextResponse.json(
         { error: "Choose at least one valid contact preference." },
@@ -151,9 +170,6 @@ export async function POST(req: NextRequest) {
     }
     if (!/^[+()\d.\-\s]{7,32}$/.test(phone) || phone.replace(/\D/g, "").length < 7) {
       return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
-    }
-    if ((mode === "In-Person" || mode === "Hybrid") && !city) {
-      return NextResponse.json({ error: "Enter a location for in-person learning." }, { status: 400 });
     }
     if (city.length > 100 || preferredTimings.length > 200 || level.length > 100) {
       return NextResponse.json(
@@ -173,7 +189,7 @@ export async function POST(req: NextRequest) {
       fullName,
       phone,
       email,
-      city: mode === "Online" && !city ? "Online" : city || "Bengaluru",
+      city: resolvedCity,
       mode,
       subjects,
       headline,
