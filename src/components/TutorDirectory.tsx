@@ -17,10 +17,14 @@ export function TutorDirectory({
   initialPage,
   initialQuery = "",
   initialSubject = "",
+  initialCity = "",
+  initialMode = "All",
 }: {
   initialPage: PublicTutorPage;
   initialQuery?: string;
   initialSubject?: string;
+  initialCity?: string;
+  initialMode?: string;
 }) {
   const [tutors, setTutors] = useState<PublicTutorProfile[]>(initialPage.tutors);
   const [total, setTotal] = useState(initialPage.total);
@@ -29,9 +33,9 @@ export function TutorDirectory({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState(initialQuery);
   const [subject, setSubject] = useState(initialSubject || "All");
-  const [mode, setMode] = useState("All");
+  const [mode, setMode] = useState(initialMode);
   const [maxFee, setMaxFee] = useState("all");
-  const [city, setCity] = useState("");
+  const [city, setCity] = useState(initialCity);
 
   useEffect(() => {
     const timer = setTimeout(async () => {

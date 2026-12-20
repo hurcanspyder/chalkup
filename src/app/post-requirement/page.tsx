@@ -2,19 +2,17 @@ import React from "react";
 import type { Metadata } from "next";
 import { PostRequirementForm } from "@/components/PostRequirementForm";
 import { getLearningCatalog } from "@/lib/db";
+import { createSeoMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createSeoMetadata({
   title: "Post a Learning Requirement",
   description:
     "Looking for an instructor, tutor, coach, or mentor? Share the skill, schedule, location, contact preferences, and budget for your learning requirement.",
-  alternates: { canonical: "/post-requirement" },
-  openGraph: {
-    title: "Post a Learning Requirement on ChalkUp",
-    description:
-      "Share the skill you want to learn, your schedule, and budget to connect with instructors.",
-    url: "https://chalkup.online/post-requirement",
-  },
-};
+  path: "/post-requirement",
+  openGraphTitle: "Post a Learning Requirement on ChalkUp",
+  openGraphDescription:
+    "Share the skill you want to learn, your schedule, and budget to connect with instructors.",
+});
 
 export const dynamic = "force-dynamic";
 

@@ -50,6 +50,7 @@ export interface LocalLeadReport {
 export interface LocalDatabaseState {
   profiles: UserProfile[];
   tutor_profiles: TutorProfile[];
+  profile_creation_promotion_started_at: string;
   tutor_reviews: TutorReview[];
   student_requests: LocalStudentRequest[];
   student_private_contacts: StudentPrivateContact[];
@@ -588,6 +589,7 @@ export function createSeedData(): LocalDatabaseState {
   ];
 
   return {
+    profile_creation_promotion_started_at: new Date(now).toISOString(),
     profiles,
     tutor_profiles,
     tutor_reviews,

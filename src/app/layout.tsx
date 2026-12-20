@@ -6,12 +6,21 @@ import { WalletProvider } from "@/components/WalletProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BuyCreditsModal } from "@/components/BuyCreditsModal";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SOCIAL_IMAGE_HEIGHT,
+  SOCIAL_IMAGE_PATH,
+  SOCIAL_IMAGE_WIDTH,
+  absoluteUrl,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
   verification: {
     google: "fDeY8XlGRvDzUkHfZgiykjjn-1xmPSoIK22k1pJwhkY",
   },
-  metadataBase: new URL("https://chalkup.online"),
+  metadataBase: new URL(absoluteUrl("/")),
   icons: {
     icon: [
       { url: "/favicon.ico", type: "image/x-icon", sizes: "any" },
@@ -21,43 +30,57 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
   title: {
-    default: "ChalkUp — Find Instructors and Learn New Skills",
-    template: "%s | Chalkup",
+    default: SITE_TITLE,
+    template: "%s | ChalkUp",
   },
-  description:
-    "Explore instructor profiles, compare online and in-person teaching, and connect with learners through ChalkUp’s skill-based learning marketplace in India.",
-  applicationName: "Chalkup",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
-    url: "https://chalkup.online",
-    siteName: "Chalkup",
-    title: "ChalkUp — Find Instructors and Learn New Skills",
-    description:
-      "Compare educator profiles and browse current learning requirements by skill, location, and teaching format.",
+    locale: "en_IN",
+    url: absoluteUrl("/"),
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/chalkup-logo.png",
-        width: 1165,
-        height: 456,
-        alt: "Chalkup tutoring marketplace",
+        url: SOCIAL_IMAGE_PATH,
+        width: SOCIAL_IMAGE_WIDTH,
+        height: SOCIAL_IMAGE_HEIGHT,
+        alt: "ChalkUp — Find online teachers and home tutors",
       },
     ],
   },
   twitter: {
-    card: "summary",
-    title: "ChalkUp — Peer-to-Peer Learning Marketplace",
-    description:
-      "Find online and in-person tutors, or connect with students seeking lessons across India.",
-    images: ["/chalkup-logo.png"],
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: SOCIAL_IMAGE_PATH,
+        alt: "ChalkUp — Find online teachers and home tutors",
+      },
+    ],
   },
 };
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Chalkup",
-  url: "https://chalkup.online",
-  logo: "https://chalkup.online/chalkup-logo.png",
+  name: SITE_NAME,
+  url: absoluteUrl("/"),
+  logo: absoluteUrl(SOCIAL_IMAGE_PATH),
 };
 
 export const dynamic = "force-dynamic";
@@ -72,7 +95,7 @@ export default async function RootLayout({
   const backendMode = getBackendMode();
 
   return (
-    <html lang="en" className="h-full">
+    <html lang="en-IN" className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

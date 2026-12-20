@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLearningGuide } from "@/lib/guides";
 import { LEARNING_GUIDES } from "@/lib/guides";
+import { absoluteUrl, createSeoMetadata } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
@@ -18,12 +19,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const guide = getLearningGuide(slug);
   if (!guide) return { title: "Guide not found", robots: { index: false, follow: true } };
-  return {
+  return createSeoMetadata({
     title: guide.title,
     description: guide.description,
-    alternates: { canonical: `/guides/${guide.slug}` },
-    openGraph: { title: guide.title, description: guide.description, url: `https://chalkup.online/guides/${guide.slug}` },
-  };
+    path: `/guides/${guide.slug}`,
+  });
 }
 
 export default async function LearningGuidePage({
@@ -35,15 +35,15 @@ export default async function LearningGuidePage({
   const guide = getLearningGuide(slug);
   if (!guide) notFound();
 
-  const url = `https://chalkup.online/guides/${guide.slug}`;
+  const url = absoluteUrl(`/guides/${guide.slug}`);
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: guide.title,
     description: guide.description,
     dateModified: guide.updatedAt,
-    author: { "@type": "Organization", name: "ChalkUp", url: "https://chalkup.online" },
-    publisher: { "@type": "Organization", name: "ChalkUp", url: "https://chalkup.online" },
+    author: { "@type": "Organization", name: "ChalkUp", url: absoluteUrl("/") },
+    publisher: { "@type": "Organization", name: "ChalkUp", url: absoluteUrl("/") },
     mainEntityOfPage: url,
   }).replace(/</g, "\\u003c");
 

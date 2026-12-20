@@ -17,6 +17,8 @@ import {
   createSupabaseServerClient,
   isSupabaseServerConfigured,
 } from "./supabase/server";
+import { normalizeCityName } from "./city-landings";
+import { normalizeSubjectName } from "./subject-landings";
 import type {
   AdminDashboardData,
   AdminLeadReportQueueItem,
@@ -50,6 +52,41 @@ const DB_FILE = path.join(DATA_DIR, "db.json");
 const LOCAL_AVATAR_DIR = path.join(process.cwd(), "public", "uploads", "avatars");
 
 let writeQueue: Promise<void> = Promise.resolve();
+
+const PROFILE_CREATION_PROMOTION_KEY = "first_200_tutor_profiles_120_credits";
+const PROFILE_CREATION_PROMOTION_CREDITS = 120;
+const PROFILE_CREATION_PROMOTION_LIMIT = 200;
+
+export interface ProfileCreationBonusResult {
+  status: "awarded" | "already_awarded" | "campaign_full" | "not_eligible";
+  new_balance: number;
+}
+
+export interface TutorProfileUpsertResult {
+  tutor: TutorProfile;
+  profileCreationBonus: ProfileCreationBonusResult;
+}
+
+function parseProfileCreationBonusResult(value: unknown): ProfileCreationBonusResult {
+  if (typeof value !== "object" || value === null || !("status" in value) || !("new_balance" in value)) {
+    throw new Error("Supabase returned an invalid profile creation bonus result.");
+  }
+  const status = value.status;
+  const newBalance = Number(value.new_balance);
+  if (
+    (status !== "awarded" &&
+      status !== "already_awarded" &&
+      status !== "campaign_full" &&
+      status !== "not_eligible") ||
+    !Number.isFinite(newBalance)
+  ) {
+    throw new Error("Supabase returned an invalid profile creation bonus result.");
+  }
+  return {
+    status,
+    new_balance: roundToOneDecimal(newBalance),
+  };
+}
 
 async function ensureLocalDbFile(): Promise<LocalDatabaseState> {
   await fs.mkdir(DATA_DIR, { recursive: true });
@@ -103,6 +140,74 @@ async function withLocalDbWrite<T>(
   writeQueue = run.catch(() => {});
   await run;
   return result;
+}
+
+function awardLocalProfileCreationBonus(
+  db: LocalDatabaseState,
+  userId: string
+): ProfileCreationBonusResult {
+  const tutor = db.tutor_profiles.find((profile) => profile.user_id === userId);
+  const profile = db.profiles.find((entry) => entry.id === userId);
+  if (!tutor || !profile) throw new Error("Cannot award profile credits without a saved tutor account.");
+
+  const existingAward = db.credit_transactions.find(
+    (transaction) =>
+      transaction.user_id === userId &&
+      transaction.type === "bonus" &&
+      transaction.pack_name === PROFILE_CREATION_PROMOTION_KEY &&
+      transaction.status === "completed"
+  );
+  if (existingAward) {
+    return {
+      status: "already_awarded",
+      new_balance: roundToOneDecimal(profile.credits_balance),
+    };
+  }
+
+  if (new Date(tutor.created_at) < new Date(db.profile_creation_promotion_started_at)) {
+    return {
+      status: "not_eligible",
+      new_balance: roundToOneDecimal(profile.credits_balance),
+    };
+  }
+
+  const awardedCount = db.credit_transactions.filter(
+    (transaction) =>
+      transaction.type === "bonus" &&
+      transaction.pack_name === PROFILE_CREATION_PROMOTION_KEY &&
+      transaction.status === "completed"
+  ).length;
+  if (awardedCount >= PROFILE_CREATION_PROMOTION_LIMIT) {
+    return {
+      status: "campaign_full",
+      new_balance: roundToOneDecimal(profile.credits_balance),
+    };
+  }
+  if (profile.role !== "tutor" || profile.account_status === "suspended") {
+    return {
+      status: "not_eligible",
+      new_balance: roundToOneDecimal(profile.credits_balance),
+    };
+  }
+
+  const newBalance = roundToOneDecimal(
+    profile.credits_balance + PROFILE_CREATION_PROMOTION_CREDITS
+  );
+  profile.credits_balance = newBalance;
+  db.credit_transactions.unshift({
+    id: crypto.randomUUID(),
+    user_id: userId,
+    type: "bonus",
+    amount_credits: PROFILE_CREATION_PROMOTION_CREDITS,
+    amount_inr: 0,
+    pack_name: PROFILE_CREATION_PROMOTION_KEY,
+    description: "First 200 instructor profile creation bonus",
+    razorpay_order_id: null,
+    razorpay_payment_id: null,
+    status: "completed",
+    created_at: new Date().toISOString(),
+  });
+  return { status: "awarded", new_balance: newBalance };
 }
 
 export function getBackendMode(): "supabase" | "local" {
@@ -1815,8 +1920,10 @@ export async function reportLead(input: {
 export async function listTutors(
   filters: {
     subject?: string;
+    subjectNames?: string[];
     mode?: string;
     city?: string;
+    cityNames?: string[];
     minFee?: number;
     maxFee?: number;
     query?: string;
@@ -1932,11 +2039,16 @@ export async function listTutors(
 
   const q = filters.query?.trim().toLowerCase() ?? "";
   const subj = filters.subject?.trim().toLowerCase() ?? "";
+  const subjectNames = new Set((filters.subjectNames ?? []).map(normalizeSubjectName));
   const mode = filters.mode?.trim().toLowerCase() ?? "";
   const city = filters.city?.trim().toLowerCase() ?? "";
+  const cityNames = new Set((filters.cityNames ?? []).map(normalizeCityName));
 
   return tutors
     .filter((t) => {
+    if (subjectNames.size > 0) {
+      if (!t.subjects.some((subject) => subjectNames.has(normalizeSubjectName(subject)))) return false;
+    }
     if (subj && subj !== "all") {
       if (!t.subjects.some((s) => s.toLowerCase().includes(subj))) return false;
     }
@@ -1951,6 +2063,7 @@ export async function listTutors(
     if (city && city !== "all") {
       if (!t.city.toLowerCase().includes(city)) return false;
     }
+    if (cityNames.size > 0 && !cityNames.has(normalizeCityName(t.city))) return false;
     if (typeof filters.maxFee === "number" && filters.maxFee > 0) {
       if (t.hourly_fee > filters.maxFee) return false;
     }
@@ -1968,11 +2081,51 @@ export async function listTutors(
     .map(toPublicTutorProfile);
 }
 
+export async function listTutorsForSubject(
+  subjectNames: string[],
+  skillId?: string
+): Promise<PublicTutorProfile[]> {
+  const subjectNamesSet = new Set(
+    subjectNames.map(normalizeSubjectName).filter(Boolean)
+  );
+  if (subjectNamesSet.size === 0) return [];
+
+  const skillProfileIdsPromise: Promise<Set<string>> =
+    isSupabaseServerConfigured() && skillId
+      ? (async () => {
+          const admin = createSupabaseAdminClient();
+          if (!admin) {
+            throw new Error("Supabase admin client is unavailable for instructor skill lookup.");
+          }
+          const { data, error } = await admin
+            .from("instructor_skills")
+            .select("instructor_profile_id")
+            .eq("skill_id", skillId);
+          if (error) {
+            throw new Error(`Supabase instructor skill lookup failed: ${error.message}`);
+          }
+          return new Set((data ?? []).map((row) => row.instructor_profile_id));
+        })()
+      : Promise.resolve(new Set<string>());
+
+  const [tutors, skillProfileIds] = await Promise.all([
+    listTutors(),
+    skillProfileIdsPromise,
+  ]);
+  return tutors.filter(
+    (tutor) =>
+      skillProfileIds.has(tutor.id) ||
+      tutor.subjects.some((subject) => subjectNamesSet.has(normalizeSubjectName(subject)))
+  );
+}
+
 export async function listTutorPage(
   filters: {
     subject?: string;
+    subjectNames?: string[];
     mode?: string;
     city?: string;
+    cityNames?: string[];
     minFee?: number;
     maxFee?: number;
     query?: string;
@@ -2000,9 +2153,11 @@ export async function listTutorPage(
     .eq("profiles.account_status", "active")
     .order("created_at", { ascending: false });
   if (filters.subject?.trim()) query = query.contains("subjects", [filters.subject.trim()]);
+  if (filters.subjectNames?.length) query = query.overlaps("subjects", filters.subjectNames);
   if (filters.mode === "Online") query = query.in("teaching_mode", ["Online", "Both"]);
   if (filters.mode === "In-Person") query = query.in("teaching_mode", ["In-Person", "Both"]);
-  if (filters.city?.trim()) {
+  if (filters.cityNames?.length) query = query.in("city", filters.cityNames);
+  else if (filters.city?.trim()) {
     const city = filters.city.trim().replace(/[%_,()]/g, "");
     query = query.ilike("city", `%${city}%`);
   }
@@ -2255,7 +2410,7 @@ export async function upsertTutorProfile(
     skillIds?: string[];
     portfolioItems?: InstructorPortfolioItem[];
   }
-): Promise<TutorProfile> {
+): Promise<TutorProfileUpsertResult> {
   const baseSlug = input.fullName
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -2315,10 +2470,20 @@ export async function upsertTutorProfile(
         throw new Error(`Supabase instructor portfolio update failed: ${portfolioError.message}`);
       }
     }
+    const { data: bonusData, error: bonusError } = await admin.rpc(
+      "award_profile_creation_bonus",
+      { p_user_id: userId }
+    );
+    if (bonusError) {
+      throw new Error(`Supabase profile creation bonus failed: ${bonusError.message}`);
+    }
     return {
-      ...data,
-      hourly_fee: Number(data.hourly_fee),
-      rating: Number(data.rating),
+      tutor: {
+        ...data,
+        hourly_fee: Number(data.hourly_fee),
+        rating: Number(data.rating),
+      },
+      profileCreationBonus: parseProfileCreationBonusResult(bonusData),
     };
   }
 
@@ -2360,7 +2525,10 @@ export async function upsertTutorProfile(
         updated_at: now,
       };
       db.tutor_profiles[existingIndex] = updated;
-      return updated;
+      return {
+        tutor: updated,
+        profileCreationBonus: awardLocalProfileCreationBonus(db, userId),
+      };
     }
 
     const created: TutorProfile = {
@@ -2393,7 +2561,10 @@ export async function upsertTutorProfile(
       updated_at: now,
     };
     db.tutor_profiles.unshift(created);
-    return created;
+    return {
+      tutor: created,
+      profileCreationBonus: awardLocalProfileCreationBonus(db, userId),
+    };
   });
 }
 

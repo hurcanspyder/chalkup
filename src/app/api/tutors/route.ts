@@ -269,7 +269,10 @@ export async function POST(req: NextRequest) {
       portfolioItems,
     });
 
-    return NextResponse.json({ tutor: saved });
+    return NextResponse.json({
+      tutor: saved.tutor,
+      profileCreationBonus: saved.profileCreationBonus,
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to save tutor profile" },

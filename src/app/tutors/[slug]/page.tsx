@@ -1,4 +1,5 @@
 import React from "react";
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,14 +12,49 @@ import {
   MapPin,
   Star,
 } from "lucide-react";
-import { getTutorBySlug } from "@/lib/db";
+import { CityLandingPage } from "@/components/CityLandingPage";
+import {
+  cityNameFromSlug,
+  createCityLandingConfig,
+  getCityLandingConfigForName,
+  getCityLandingConfigForSlug,
+  slugifyCityName,
+} from "@/lib/city-landings";
+import { getTutorBySlug, listTutorPage } from "@/lib/db";
 import { formatInstructorRate } from "@/lib/pricing";
 import { Avatar } from "@/components/Avatar";
 import { RequestTutorBox } from "@/components/RequestTutorBox";
 import { VerificationBadges } from "@/components/VerificationBadges";
 import { InstructorProfileActions } from "@/components/InstructorProfileActions";
+import { createSeoMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+const MIN_INSTRUCTORS_TO_INDEX = 3;
+
+const getTutorRouteData = cache(async (slug: string) => {
+  const tutor = await getTutorBySlug(slug);
+  if (tutor) return { kind: "tutor" as const, tutor };
+
+  const configuredCity = getCityLandingConfigForSlug(slug);
+  if (configuredCity) {
+    const page = await listTutorPage({ cityNames: configuredCity.cityNames }, 1, 12);
+    return { kind: "city" as const, city: configuredCity, page };
+  }
+
+  const cityName = cityNameFromSlug(slug);
+  if (!cityName || cityName.toLowerCase() === "online") return null;
+  const page = await listTutorPage({ city: cityName }, 1, 12);
+  const matchingCityTutor = page.tutors.find(
+    (profile) => slugifyCityName(profile.city) === slug
+  );
+  if (!matchingCityTutor) return null;
+
+  const city =
+    getCityLandingConfigForName(matchingCityTutor.city) ??
+    createCityLandingConfig(slug, matchingCityTutor.city, matchingCityTutor.state ?? undefined);
+  return { kind: "city" as const, city, page };
+});
 
 export async function generateMetadata({
   params,
@@ -26,29 +62,41 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const tutor = await getTutorBySlug(slug);
-  if (!tutor) {
+  const data = await getTutorRouteData(slug);
+  if (!data) {
     return {
       title: "Instructor profile not found",
       robots: { index: false, follow: true },
     };
   }
+  if (data.kind === "city") {
+    const title = data.city.title;
+    if (data.page.total < MIN_INSTRUCTORS_TO_INDEX) {
+      return {
+        title,
+        description: data.city.description,
+        robots: { index: false, follow: true },
+      };
+    }
+    return createSeoMetadata({
+      title,
+      description: data.city.description,
+      path: `/tutors/${data.city.slug}`,
+    });
+  }
+  const tutor = data.tutor;
 
   const subjects = tutor.subjects.slice(0, 4).join(", ");
   const description =
     `${tutor.headline} in ${tutor.city}. Explore skills, teaching format, ` +
     `rates, availability, and contact this instructor on ChalkUp.`;
 
-  return {
+  return createSeoMetadata({
     title: `${tutor.full_name} — ${subjects || "Instructor"} in ${tutor.city}`,
     description: description.slice(0, 160),
-    alternates: { canonical: `/tutors/${tutor.slug}` },
-    openGraph: {
-      title: `${tutor.full_name} | Instructor Profile`,
-      description: description.slice(0, 160),
-      url: `https://chalkup.online/tutors/${tutor.slug}`,
-    },
-  };
+    path: `/tutors/${tutor.slug}`,
+    openGraphTitle: `${tutor.full_name} | Instructor Profile`,
+  });
 }
 
 export default async function PublicTutorProfilePage({
@@ -57,11 +105,13 @@ export default async function PublicTutorProfilePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const tutor = await getTutorBySlug(slug);
+  const data = await getTutorRouteData(slug);
 
-  if (!tutor) {
-    notFound();
+  if (!data) notFound();
+  if (data.kind === "city") {
+    return <CityLandingPage city={data.city} page={data.page} />;
   }
+  const tutor = data.tutor;
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-10">

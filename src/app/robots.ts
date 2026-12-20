@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
@@ -5,16 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [
-        "/api/",
-        "/auth/",
-        "/admin",
-        "/dashboard",
-        "/learner/",
-        "/instructor/",
-        "/tutor/profile",
-      ],
+      disallow: ["/api/", "/auth/callback"],
     },
-    sitemap: "https://chalkup.online/sitemap.xml",
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

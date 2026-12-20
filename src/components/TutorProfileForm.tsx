@@ -32,7 +32,14 @@ export function TutorProfileForm({
   catalog: LearningCatalog;
 }) {
   const router = useRouter();
-  const { user, creditsBalance, transactions, openBuyCreditsModal } = useWallet();
+  const {
+    user,
+    creditsBalance,
+    transactions,
+    openBuyCreditsModal,
+    updateBalanceLocal,
+    refreshWallet,
+  } = useWallet();
 
   const [fullName, setFullName] = useState(
     initialTutor?.full_name || user?.full_name || ""
@@ -218,7 +225,22 @@ export function TutorProfileForm({
       if (data.tutor.avatar_url) {
         setAvatarPreview(data.tutor.avatar_url);
       }
-      setSuccessMsg("Your public instructor profile has been saved.");
+      const profileCreationBonus = data.profileCreationBonus;
+      if (profileCreationBonus && Number.isFinite(Number(profileCreationBonus.new_balance))) {
+        updateBalanceLocal(Number(profileCreationBonus.new_balance));
+      }
+      if (profileCreationBonus?.status === "awarded") {
+        await refreshWallet();
+        setSuccessMsg(
+          "Your instructor profile is saved. You received 120 bonus credits as one of the first 200 profile creators."
+        );
+      } else if (profileCreationBonus?.status === "campaign_full") {
+        setSuccessMsg(
+          "Your instructor profile has been saved. The first-200 profile bonus has been fully claimed."
+        );
+      } else {
+        setSuccessMsg("Your public instructor profile has been saved.");
+      }
       router.refresh();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Save failed");
@@ -234,6 +256,16 @@ export function TutorProfileForm({
         onSubmit={handleSubmit}
         className="lg:col-span-8 rounded-[8px] border border-[#E5E7EB] bg-white p-6 sm:p-8 space-y-5"
       >
+        {!initialTutor && (
+          <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+            <Coins className="mt-0.5 h-5 w-5 shrink-0 text-[#0F8014]" aria-hidden="true" />
+            <p>
+              <span className="font-bold">New profile bonus:</span> The first 200 instructor
+              profiles receive 120 credits each while campaign spots remain. Credits are added
+              automatically after you save your profile.
+            </p>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4">
           <div className="flex items-center gap-4">
             <Avatar name={fullName || "Instructor"} src={avatarPreview} size="xl" />

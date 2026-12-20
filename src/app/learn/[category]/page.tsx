@@ -2,7 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { getLearningCatalog, listStudentRequestPage, listTutors } from "@/lib/db";
+import {
+  getLearningCatalog,
+  listStudentRequestPage,
+  listTutorsForSubject,
+} from "@/lib/db";
+import { absoluteUrl, createSeoMetadata } from "@/lib/seo";
+import { SUBJECT_LANDINGS } from "@/lib/subject-landings";
 
 export const dynamic = "force-dynamic";
 const MIN_INSTRUCTORS = 3;
@@ -12,19 +18,28 @@ async function getCategoryData(slug: string) {
   const catalog = await getLearningCatalog();
   const category = catalog.categories.find((item) => item.slug === slug);
   if (!category) return null;
-  const skills = await Promise.all(category.skills.map(async (skill) => {
-    const [instructors, requests] = await Promise.all([
-      listTutors({ subject: skill.name }),
-      listStudentRequestPage({ skillNames: [skill.name] }, null, 1, 1),
-    ]);
-    return {
-      skill,
-      instructors_count: instructors.length,
-      requests_count: requests.total,
-    };
-  }));
+  const landings = SUBJECT_LANDINGS.filter((landing) => landing.categorySlug === slug);
+  const skills = await Promise.all(
+    landings.map(async (landing) => {
+      const skill = category.skills.find((item) => item.slug === landing.skillSlug);
+      const subjectNames = Array.from(
+        new Set([...landing.subjectNames, ...(skill ? [skill.name] : [])])
+      );
+      const [instructors, requests] = await Promise.all([
+        listTutorsForSubject(subjectNames, skill?.id),
+        listStudentRequestPage({ skillNames: subjectNames }, null, 1, 1),
+      ]);
+      return {
+        landing,
+        instructors_count: instructors.length,
+        requests_count: requests.total,
+      };
+    })
+  );
   const qualitySkills = skills.filter(
-    (item) => item.instructors_count >= MIN_INSTRUCTORS && item.requests_count >= MIN_OPEN_REQUIREMENTS
+    (item) =>
+      item.instructors_count >= MIN_INSTRUCTORS &&
+      item.requests_count >= MIN_OPEN_REQUIREMENTS
   );
   return qualitySkills.length > 0 ? { category, skills: qualitySkills } : null;
 }
@@ -37,15 +52,12 @@ export async function generateMetadata({
   const { category: slug } = await params;
   const data = await getCategoryData(slug);
   if (!data) return { title: "Learning category unavailable", robots: { index: false, follow: false } };
-  return {
+  return createSeoMetadata({
     title: `${data.category.name} Instructors and Learning Requests`,
     description: `Explore active ChalkUp instructor profiles and learner requests across ${data.category.name.toLowerCase()} skills.`,
-    alternates: { canonical: `/learn/${data.category.slug}` },
-    openGraph: {
-      title: `${data.category.name} Learning Marketplace`,
-      url: `https://chalkup.online/learn/${data.category.slug}`,
-    },
-  };
+    path: `/learn/${data.category.slug}`,
+    openGraphTitle: `${data.category.name} Learning Marketplace`,
+  });
 }
 
 export default async function LearningCategoryPage({
@@ -57,7 +69,7 @@ export default async function LearningCategoryPage({
   const data = await getCategoryData(slug);
   if (!data) notFound();
 
-  const pageUrl = `https://chalkup.online/learn/${data.category.slug}`;
+  const pageUrl = absoluteUrl(`/learn/${data.category.slug}`);
   const structuredData = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -66,7 +78,7 @@ export default async function LearningCategoryPage({
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://chalkup.online" },
+        { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
         { "@type": "ListItem", position: 2, name: data.category.name, item: pageUrl },
       ],
     },
@@ -84,7 +96,7 @@ export default async function LearningCategoryPage({
       <section className="mt-8">
         <h2 className="text-xl font-bold">Explore skills</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {data.skills.map(({ skill, instructors_count, requests_count }) => <Link key={skill.id} href={`/learn/${data.category.slug}/${skill.slug}`} className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-white p-4 hover:border-emerald-300"><div><p className="font-bold">{skill.name}</p><p className="mt-1 text-xs text-[#64748B]">{instructors_count} instructors · {requests_count} learner requirements</p></div><ArrowRight className="h-4 w-4 text-[#0F8014]" /></Link>)}
+          {data.skills.map(({ landing, instructors_count, requests_count }) => <Link key={`${landing.categorySlug}/${landing.skillSlug}`} href={`/learn/${landing.categorySlug}/${landing.skillSlug}`} className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-white p-4 hover:border-emerald-300"><div><p className="font-bold">{landing.name}</p><p className="mt-1 text-xs text-[#64748B]">{instructors_count} instructors · {requests_count} learner requirements</p></div><ArrowRight className="h-4 w-4 text-[#0F8014]" /></Link>)}
         </div>
       </section>
     </main>
