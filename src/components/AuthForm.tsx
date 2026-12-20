@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { SITE_URL } from "@/lib/seo";
 import type { UserProfile } from "@/lib/types";
 
 export function AuthForm({
@@ -41,12 +42,20 @@ export function AuthForm({
     setSubmitting(true);
     try {
       if (mode === "sign-up") {
+        const isLocalhost =
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1";
+        const confirmationUrl = new URL(
+          "/auth/callback",
+          isLocalhost ? window.location.origin : SITE_URL
+        );
+        confirmationUrl.searchParams.set("next", redirectPath);
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
             data: { full_name: fullName.trim(), role },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectPath)}`,
+            emailRedirectTo: confirmationUrl.toString(),
           },
         });
         if (error) throw error;
