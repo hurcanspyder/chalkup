@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -18,6 +18,7 @@ import {
 } from "@/lib/pricing";
 import type { LearningCatalog, StudentRequestPage, StudentRequestPublic } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { ListingSkeleton } from "./ListingSkeleton";
 import { StudentDetailModal } from "./StudentDetailModal";
 
 export function StudentJobBoard({
@@ -39,8 +40,15 @@ export function StudentJobBoard({
   const [selectedCity, setSelectedCity] = useState("All");
   const [budgetRange, setBudgetRange] = useState("all");
   const [activeRequestId, setActiveRequestId] = useState<string | null>(null);
+  const skipInitialFetch = useRef(true);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       const params = new URLSearchParams({ page: String(page), pageSize: String(initialPage.page_size) });
       if (searchQuery.trim()) params.set("q", searchQuery.trim());
@@ -67,18 +75,24 @@ export function StudentJobBoard({
       setLoading(true);
       setLoadError(null);
       try {
-        const response = await fetch(`/api/requests?${params.toString()}`);
+        const response = await fetch(`/api/requests?${params.toString()}`, {
+          signal: controller.signal,
+        });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "Could not load requirements.");
         setRequests(result.requests);
         setTotal(result.total);
       } catch (error) {
+        if (controller.signal.aborted) return;
         setLoadError(error instanceof Error ? error.message : "Could not load requirements.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, searchQuery ? 250 : 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [
     budgetRange,
     catalog.categories,
@@ -392,8 +406,9 @@ export function StudentJobBoard({
 
       {/* Student Requirements Feed */}
       {loadError && <p role="alert" className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>}
-      {loading && <p className="mt-4 text-sm text-[#475569]" aria-live="polite">Updating requirements…</p>}
-      {filteredRequests.length === 0 ? (
+      {loading ? (
+        <ListingSkeleton variant="request" />
+      ) : filteredRequests.length === 0 ? (
         <div className="mt-4 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
           <p className="text-base font-semibold text-[#191D1F]">
             No student requirements match your filters.

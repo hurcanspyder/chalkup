@@ -451,11 +451,16 @@ export async function setCategoryLeadPrice(
   if (error) throw new Error(`Supabase category lead price update failed: ${error.message}`);
 }
 
-function toPublicTutorProfile(tutor: TutorProfile): PublicTutorProfile {
-  const { user_id, pincode, ...publicProfile } = tutor;
-  void user_id;
-  void pincode;
-  return publicProfile;
+function toPublicTutorProfile(
+  tutor: TutorProfile | PublicTutorProfile
+): PublicTutorProfile {
+  if ("user_id" in tutor) {
+    const { user_id, pincode, ...publicProfile } = tutor;
+    void user_id;
+    void pincode;
+    return publicProfile;
+  }
+  return tutor;
 }
 
 type StudentRequestRow = Omit<
@@ -775,7 +780,10 @@ export async function listStudentRequestPage(
   const admin = createSupabaseAdminClient()!;
   let query = admin
     .from("student_requests")
-    .select("*", { count: "exact" })
+    .select(
+      "id, student_display_name, city, mode, subjects, headline, description, budget_amount, budget_frequency, unlock_cost, preferred_timings, level, status, created_at",
+      { count: "exact" }
+    )
     .eq("status", "open")
     .order("created_at", { ascending: false });
   if (filters.subject?.trim()) {
@@ -2149,7 +2157,10 @@ export async function listTutorPage(
   const admin = createSupabaseAdminClient()!;
   let query = admin
     .from("tutor_profiles")
-    .select("*, profiles!tutor_profiles_user_id_fkey!inner(account_status)", { count: "exact" })
+    .select(
+      "id, slug, full_name, headline, bio, education, subjects, hourly_fee, teaching_mode, city, availability, years_experience, rating, reviews_count, verified, avatar_url, languages, state, service_areas, category_details, pricing_unit, session_duration_minutes, created_at, updated_at, profiles!tutor_profiles_user_id_fkey!inner(account_status)",
+      { count: "exact" }
+    )
     .eq("profiles.account_status", "active")
     .order("created_at", { ascending: false });
   if (filters.subject?.trim()) query = query.contains("subjects", [filters.subject.trim()]);

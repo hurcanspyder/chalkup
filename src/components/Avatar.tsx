@@ -31,10 +31,12 @@ export function Avatar({
   name,
   src,
   size = "md",
+  loading = "lazy",
 }: {
   name: string;
   src?: string | null;
   size?: "sm" | "md" | "lg" | "xl";
+  loading?: "eager" | "lazy";
 }) {
   const sizeClass =
     size === "sm"
@@ -44,12 +46,17 @@ export function Avatar({
       : size === "lg"
       ? "h-14 w-14 text-base"
       : "h-20 w-20 text-xl";
+  const imageSize = size === "sm" ? 36 : size === "md" ? 44 : size === "lg" ? 56 : 80;
 
   if (src) {
     return (
       <img
         src={src}
         alt={name}
+        width={imageSize}
+        height={imageSize}
+        loading={loading}
+        decoding="async"
         className={`${sizeClass} rounded-full object-cover border border-[#E5E7EB] shrink-0 bg-white`}
       />
     );

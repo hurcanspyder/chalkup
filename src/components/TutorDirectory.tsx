@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Briefcase,
@@ -11,6 +11,7 @@ import {
 import { formatInstructorRate } from "@/lib/pricing";
 import type { PublicTutorPage, PublicTutorProfile } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { ListingSkeleton } from "./ListingSkeleton";
 import { VerificationBadges } from "./VerificationBadges";
 
 export function TutorDirectory({
@@ -36,8 +37,15 @@ export function TutorDirectory({
   const [mode, setMode] = useState(initialMode);
   const [maxFee, setMaxFee] = useState("all");
   const [city, setCity] = useState(initialCity);
+  const skipInitialFetch = useRef(true);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       const params = new URLSearchParams({ page: String(page), pageSize: String(initialPage.page_size) });
       if (query.trim()) params.set("q", query.trim());
@@ -53,18 +61,24 @@ export function TutorDirectory({
       setLoading(true);
       setLoadError(null);
       try {
-        const response = await fetch(`/api/tutors?${params.toString()}`);
+        const response = await fetch(`/api/tutors?${params.toString()}`, {
+          signal: controller.signal,
+        });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "Could not load instructors.");
         setTutors(result.tutors);
         setTotal(result.total);
       } catch (error) {
+        if (controller.signal.aborted) return;
         setLoadError(error instanceof Error ? error.message : "Could not load instructors.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, query ? 250 : 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [city, initialPage.page_size, maxFee, mode, page, query, subject]);
 
   const allSubjects = useMemo(() => {
@@ -187,9 +201,14 @@ export function TutorDirectory({
 
       {/* Grid */}
       {loadError && <p role="alert" className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>}
-      {loading && <p className="mt-4 text-sm text-[#475569]" aria-live="polite">Updating instructor results…</p>}
-      <p className="mt-5 text-sm text-[#475569]">Showing {filteredTutors.length} of {total} instructors</p>
-      {filteredTutors.length === 0 ? (
+      <p className="mt-5 text-sm text-[#475569]">
+        {loading
+          ? "Updating instructor results…"
+          : `Showing ${filteredTutors.length} of ${total} instructors`}
+      </p>
+      {loading ? (
+        <ListingSkeleton variant="tutor" />
+      ) : filteredTutors.length === 0 ? (
         <div className="mt-6 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
           <p className="text-base font-semibold text-[#191D1F]">
           No instructors match these filters.

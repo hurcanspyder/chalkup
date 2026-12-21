@@ -45,22 +45,25 @@ export function InstructorProfileActions({
   if (!user || user.role !== "student") return null;
 
   async function toggleSaved() {
+    const previousSaved = saved;
+    const nextSaved = !previousSaved;
     setBusy(true);
+    setSaved(nextSaved);
     setMessage(null);
     try {
       const response = await fetch(
         `/api/saved-instructors?instructorProfileId=${encodeURIComponent(instructorProfileId)}`,
         {
-          method: saved ? "DELETE" : "POST",
-          headers: saved ? undefined : { "Content-Type": "application/json" },
-          body: saved ? undefined : JSON.stringify({ instructorProfileId }),
+          method: previousSaved ? "DELETE" : "POST",
+          headers: previousSaved ? undefined : { "Content-Type": "application/json" },
+          body: previousSaved ? undefined : JSON.stringify({ instructorProfileId }),
         }
       );
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not update saved instructors.");
-      setSaved(!saved);
-      setMessage(saved ? "Removed from saved instructors." : "Instructor saved to your dashboard.");
+      setMessage(previousSaved ? "Removed from saved instructors." : "Instructor saved to your dashboard.");
     } catch (error) {
+      setSaved(previousSaved);
       setMessage(error instanceof Error ? error.message : "Could not update saved instructors.");
     } finally {
       setBusy(false);

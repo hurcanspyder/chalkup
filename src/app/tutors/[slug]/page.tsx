@@ -128,7 +128,7 @@ export default async function PublicTutorProfilePage({
         <div className="lg:col-span-8 space-y-6">
           <section className="rounded-[8px] border border-[#E5E7EB] bg-white p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-              <Avatar name={tutor.full_name} src={tutor.avatar_url} size="xl" />
+              <Avatar name={tutor.full_name} src={tutor.avatar_url} size="xl" loading="eager" />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-extrabold text-[#191D1F]">

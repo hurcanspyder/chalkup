@@ -1,8 +1,14 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useState } from "react";
+import dynamic from "next/dynamic";
 import type { CreditTransaction, UserProfile } from "@/lib/types";
 import { roundToOneDecimal } from "@/lib/pricing";
+
+const BuyCreditsModal = dynamic(
+  () => import("./BuyCreditsModal").then((module) => module.BuyCreditsModal),
+  { ssr: false }
+);
 
 interface WalletContextValue {
   user: UserProfile | null;
@@ -84,6 +90,7 @@ export function WalletProvider({
       }}
     >
       {children}
+      {isBuyModalOpen && <BuyCreditsModal />}
     </WalletContext.Provider>
   );
 }

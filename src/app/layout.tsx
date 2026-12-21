@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Source_Sans_3 } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { getActiveUser, getBackendMode, listCreditTransactions } from "@/lib/db";
 import { WalletProvider } from "@/components/WalletProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { BuyCreditsModal } from "@/components/BuyCreditsModal";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -15,6 +15,17 @@ import {
   SOCIAL_IMAGE_WIDTH,
   absoluteUrl,
 } from "@/lib/seo";
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  weight: "variable",
+  subsets: ["latin"],
+});
+const sourceSans = Source_Sans_3({
+  variable: "--font-source-sans",
+  weight: "variable",
+  subsets: ["latin"],
+});
 
 export const metadata: Metadata = {
   verification: {
@@ -95,16 +106,7 @@ export default async function RootLayout({
   const backendMode = getBackendMode();
 
   return (
-    <html lang="en-IN" className="h-full">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
-        />
-      </head>
+    <html lang="en-IN" className={`h-full ${jakarta.variable} ${sourceSans.variable}`}>
       <body className="min-h-full flex flex-col bg-[#FAF9F6] text-[#191D1F]">
         <noscript>
           <iframe
@@ -135,7 +137,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
-          <BuyCreditsModal />
         </WalletProvider>
       </body>
     </html>
