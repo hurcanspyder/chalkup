@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { CreditTransaction, UserProfile } from "@/lib/types";
 import { roundToOneDecimal } from "@/lib/pricing";
@@ -74,21 +74,34 @@ export function WalletProvider({
     }
   }, []);
 
+  const contextValue = useMemo<WalletContextValue>(
+    () => ({
+      user,
+      creditsBalance: user ? roundToOneDecimal(user.credits_balance) : 0,
+      transactions,
+      backendMode,
+      isBuyModalOpen,
+      recommendedMinimumCredits,
+      openBuyCreditsModal,
+      closeBuyCreditsModal,
+      updateBalanceLocal,
+      refreshWallet,
+    }),
+    [
+      backendMode,
+      closeBuyCreditsModal,
+      isBuyModalOpen,
+      openBuyCreditsModal,
+      recommendedMinimumCredits,
+      refreshWallet,
+      transactions,
+      updateBalanceLocal,
+      user,
+    ]
+  );
+
   return (
-    <WalletContext.Provider
-      value={{
-        user,
-        creditsBalance: user ? roundToOneDecimal(user.credits_balance) : 0,
-        transactions,
-        backendMode,
-        isBuyModalOpen,
-        recommendedMinimumCredits,
-        openBuyCreditsModal,
-        closeBuyCreditsModal,
-        updateBalanceLocal,
-        refreshWallet,
-      }}
-    >
+    <WalletContext.Provider value={contextValue}>
       {children}
       {isBuyModalOpen && <BuyCreditsModal />}
     </WalletContext.Provider>

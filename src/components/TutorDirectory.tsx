@@ -74,12 +74,12 @@ export function TutorDirectory({
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
-    }, query ? 250 : 0);
+    }, query || city !== initialCity ? 250 : 0);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [city, initialPage.page_size, maxFee, mode, page, query, subject]);
+  }, [city, initialCity, initialPage.page_size, maxFee, mode, page, query, subject]);
 
   const allSubjects = useMemo(() => {
     const set = new Set<string>();
@@ -207,7 +207,10 @@ export function TutorDirectory({
           : `Showing ${filteredTutors.length} of ${total} instructors`}
       </p>
       {loading ? (
-        <ListingSkeleton variant="tutor" />
+        <ListingSkeleton
+          variant="tutor"
+          count={Math.max(1, Math.min(6, tutors.length || 6))}
+        />
       ) : filteredTutors.length === 0 ? (
         <div className="mt-6 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
           <p className="text-base font-semibold text-[#191D1F]">
@@ -215,6 +218,7 @@ export function TutorDirectory({
           </p>
         </div>
       ) : (
+        <>
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredTutors.map((tutor) => (
             <article
@@ -246,15 +250,6 @@ export function TutorDirectory({
                           </>
                         ) : (
                           <span>No reviews yet</span>
-                        )}
-                        {total > initialPage.page_size && (
-                          <nav className="mt-6 flex items-center justify-between" aria-label="Instructor pagination">
-                            <p className="text-sm text-[#475569]">Page {page} of {Math.ceil(total / initialPage.page_size)}</p>
-                            <div className="flex gap-2">
-                              <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Previous</button>
-                              <button type="button" disabled={page >= Math.ceil(total / initialPage.page_size) || loading} onClick={() => setPage((current) => current + 1)} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Next</button>
-                            </div>
-                          </nav>
                         )}
                       </div>
                       <VerificationBadges verifications={tutor.verification_statuses} />
@@ -311,6 +306,16 @@ export function TutorDirectory({
             </article>
           ))}
         </div>
+        {total > initialPage.page_size && (
+          <nav className="mt-6 flex items-center justify-between" aria-label="Instructor pagination">
+            <p className="text-sm text-[#475569]">Page {page} of {Math.ceil(total / initialPage.page_size)}</p>
+            <div className="flex gap-2">
+              <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Previous</button>
+              <button type="button" disabled={page >= Math.ceil(total / initialPage.page_size) || loading} onClick={() => setPage((current) => current + 1)} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Next</button>
+            </div>
+          </nav>
+        )}
+        </>
       )}
     </div>
   );

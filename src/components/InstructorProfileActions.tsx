@@ -29,17 +29,21 @@ export function InstructorProfileActions({
 
   useEffect(() => {
     if (!user || user.role !== "student") return;
-    let active = true;
-    fetch("/api/saved-instructors")
+    const controller = new AbortController();
+    fetch("/api/saved-instructors", { signal: controller.signal })
       .then(async (response) => {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "Could not check saved instructors.");
-        if (active) setSaved(result.instructors.some((instructor: { id: string }) => instructor.id === instructorProfileId));
+        if (!controller.signal.aborted) {
+          setSaved(result.instructors.some((instructor: { id: string }) => instructor.id === instructorProfileId));
+        }
       })
       .catch(() => {
-        if (active) setMessage("Sign in with a learner account to save instructors.");
+        if (!controller.signal.aborted) {
+          setMessage("Sign in with a learner account to save instructors.");
+        }
       });
-    return () => { active = false; };
+    return () => controller.abort();
   }, [instructorProfileId, user]);
 
   if (!user || user.role !== "student") return null;

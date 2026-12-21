@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -72,14 +73,73 @@ function subjectHref(subject: string): string {
   return getSubjectLandingHref(subject) ?? tutorSearchHref(subject);
 }
 
+export function FeaturedInstructorsList({
+  instructors,
+}: {
+  instructors: PublicTutorProfile[];
+}) {
+  if (instructors.length === 0) {
+    return (
+      <p className="mt-4 rounded-lg border border-dashed border-slate-300 bg-white p-6 text-sm text-[#64748B]">
+        Instructor profiles will appear here as educators join ChalkUp.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {instructors.map((instructor) => (
+        <Link
+          key={instructor.id}
+          href={`/tutors/${instructor.slug}`}
+          className="rounded-xl border border-[#E5E7EB] bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
+        >
+          <div className="flex items-center gap-3">
+            <Avatar name={instructor.full_name} src={instructor.avatar_url} size="md" />
+            <div className="min-w-0">
+              <p className="truncate font-bold">{instructor.full_name}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-xs text-[#64748B]">
+                <MapPin className="h-3 w-3" />
+                {instructor.city}
+              </p>
+            </div>
+            {instructor.reviews_count > 0 && (
+              <span className="ml-auto text-xs font-bold text-[#0C6506]">
+                {instructor.rating.toFixed(1)} ★
+              </span>
+            )}
+          </div>
+          <p className="mt-3 line-clamp-2 text-sm font-semibold">{instructor.headline}</p>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="line-clamp-1 text-xs text-[#64748B]">
+              {instructor.subjects.slice(0, 3).join(" · ")}
+            </span>
+            <span className="shrink-0 text-sm font-bold text-[#0C6506]">
+              {formatInstructorRate(
+                instructor.hourly_fee,
+                instructor.pricing_unit,
+                instructor.session_duration_minutes
+              )}
+            </span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function MarketplaceHome({
   initialPage,
   catalog,
-  instructors,
+  instructors = [],
+  featuredInstructorsSlot,
+  jobBoardSlot,
 }: {
-  initialPage: StudentRequestPage;
+  initialPage?: StudentRequestPage;
   catalog: LearningCatalog;
-  instructors: PublicTutorProfile[];
+  instructors?: PublicTutorProfile[];
+  featuredInstructorsSlot?: ReactNode;
+  jobBoardSlot?: ReactNode;
 }) {
   const catalogSkills = catalog.categories.flatMap((category) =>
     category.skills.map((skill) => skill.name)
@@ -311,50 +371,7 @@ export function MarketplaceHome({
             See all teachers <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        {instructors.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-dashed border-slate-300 bg-white p-6 text-sm text-[#64748B]">
-            Instructor profiles will appear here as educators join ChalkUp.
-          </p>
-        ) : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {instructors.map((instructor) => (
-              <Link
-                key={instructor.id}
-                href={`/tutors/${instructor.slug}`}
-                className="rounded-xl border border-[#E5E7EB] bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
-              >
-                <div className="flex items-center gap-3">
-                  <Avatar name={instructor.full_name} src={instructor.avatar_url} size="md" />
-                  <div className="min-w-0">
-                    <p className="truncate font-bold">{instructor.full_name}</p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-[#64748B]">
-                      <MapPin className="h-3 w-3" />
-                      {instructor.city}
-                    </p>
-                  </div>
-                  {instructor.reviews_count > 0 && (
-                    <span className="ml-auto text-xs font-bold text-[#0C6506]">
-                      {instructor.rating.toFixed(1)} ★
-                    </span>
-                  )}
-                </div>
-                <p className="mt-3 line-clamp-2 text-sm font-semibold">{instructor.headline}</p>
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="line-clamp-1 text-xs text-[#64748B]">
-                    {instructor.subjects.slice(0, 3).join(" · ")}
-                  </span>
-                  <span className="shrink-0 text-sm font-bold text-[#0C6506]">
-                    {formatInstructorRate(
-                      instructor.hourly_fee,
-                      instructor.pricing_unit,
-                      instructor.session_duration_minutes
-                    )}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+        {featuredInstructorsSlot ?? <FeaturedInstructorsList instructors={instructors} />}
       </section>
 
       <section aria-labelledby="teacher-growth-heading" className="bg-white">
@@ -463,7 +480,7 @@ export function MarketplaceHome({
         </div>
       </section>
 
-      <StudentJobBoard initialPage={initialPage} catalog={catalog} />
+      {jobBoardSlot ?? (initialPage ? <StudentJobBoard initialPage={initialPage} catalog={catalog} /> : null)}
     </>
   );
 }

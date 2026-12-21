@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { getActiveUser, getBackendMode, recordCreditPurchase } from "@/lib/db";
+import { ExternalTimeoutError, withTimeout } from "@/lib/timeout";
 import {
   calculateCustomCredits,
   CREDIT_PACKS,
@@ -88,9 +89,18 @@ export async function POST(req: NextRequest) {
       }
 
       const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+      const RAZORPAY_READ_TIMEOUT_MS = 10_000;
       const [order, fetchedPayment] = await Promise.all([
-        razorpay.orders.fetch(orderId),
-        razorpay.payments.fetch(paymentId),
+        withTimeout(
+          razorpay.orders.fetch(orderId),
+          RAZORPAY_READ_TIMEOUT_MS,
+          "Razorpay order lookup"
+        ),
+        withTimeout(
+          razorpay.payments.fetch(paymentId),
+          RAZORPAY_READ_TIMEOUT_MS,
+          "Razorpay payment lookup"
+        ),
       ]);
 
       if (
@@ -157,6 +167,12 @@ export async function POST(req: NextRequest) {
       status: result.status,
     });
   } catch (err) {
+    if (err instanceof ExternalTimeoutError) {
+      return NextResponse.json(
+        { error: "Razorpay verification timed out. Please try again shortly." },
+        { status: 504 }
+      );
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Payment verification failed" },
       { status: 500 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -19,7 +20,11 @@ import {
 import type { LearningCatalog, StudentRequestPage, StudentRequestPublic } from "@/lib/types";
 import { Avatar } from "./Avatar";
 import { ListingSkeleton } from "./ListingSkeleton";
-import { StudentDetailModal } from "./StudentDetailModal";
+
+const StudentDetailModal = dynamic(
+  () => import("./StudentDetailModal").then((module) => module.StudentDetailModal),
+  { ssr: false }
+);
 
 export function StudentJobBoard({
   initialPage,
@@ -407,7 +412,10 @@ export function StudentJobBoard({
       {/* Student Requirements Feed */}
       {loadError && <p role="alert" className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{loadError}</p>}
       {loading ? (
-        <ListingSkeleton variant="request" />
+        <ListingSkeleton
+          variant="request"
+          count={Math.max(1, Math.min(6, requests.length || 6))}
+        />
       ) : filteredRequests.length === 0 ? (
         <div className="mt-4 rounded-[8px] border border-[#E5E7EB] bg-white p-10 text-center">
           <p className="text-base font-semibold text-[#191D1F]">
@@ -418,6 +426,7 @@ export function StudentJobBoard({
           </p>
         </div>
       ) : (
+        <>
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredRequests.map((req) => (
             <article
@@ -485,15 +494,6 @@ export function StudentJobBoard({
                       {formatCredits(req.unlock_cost)} Credits to Unlock
                     </span>
                   )}
-                  {total > initialPage.page_size && (
-                    <nav className="mt-6 flex items-center justify-between" aria-label="Requirements pagination">
-                      <p className="text-sm text-[#475569]">Page {page} of {Math.ceil(total / initialPage.page_size)}</p>
-                      <div className="flex gap-2">
-                        <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Previous</button>
-                        <button type="button" disabled={page >= Math.ceil(total / initialPage.page_size) || loading} onClick={() => setPage((current) => current + 1)} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Next</button>
-                      </div>
-                    </nav>
-                  )}
                 </div>
 
                 <button
@@ -513,6 +513,16 @@ export function StudentJobBoard({
             </article>
           ))}
         </div>
+        {total > initialPage.page_size && (
+          <nav className="mt-6 flex items-center justify-between" aria-label="Requirements pagination">
+            <p className="text-sm text-[#475569]">Page {page} of {Math.ceil(total / initialPage.page_size)}</p>
+            <div className="flex gap-2">
+              <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Previous</button>
+              <button type="button" disabled={page >= Math.ceil(total / initialPage.page_size) || loading} onClick={() => setPage((current) => current + 1)} className="rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Next</button>
+            </div>
+          </nav>
+        )}
+        </>
       )}
 
       <section
@@ -562,11 +572,13 @@ export function StudentJobBoard({
         </div>
       </section>
 
-      <StudentDetailModal
-        request={activeRequest}
-        onClose={() => setActiveRequestId(null)}
-        onUnlocked={handleContactUnlocked}
-      />
+      {activeRequest && (
+        <StudentDetailModal
+          request={activeRequest}
+          onClose={() => setActiveRequestId(null)}
+          onUnlocked={handleContactUnlocked}
+        />
+      )}
     </div>
   );
 }

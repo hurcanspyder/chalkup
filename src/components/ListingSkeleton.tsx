@@ -1,9 +1,12 @@
 export function ListingSkeleton({
   variant,
+  count = 6,
 }: {
   variant: "request" | "tutor";
+  count?: number;
 }) {
   const isRequest = variant === "request";
+  const safeCount = Math.max(1, Math.min(12, count));
 
   return (
     <div
@@ -19,7 +22,7 @@ export function ListingSkeleton({
       <span className="sr-only">
         {isRequest ? "Loading student requirements" : "Loading instructors"}
       </span>
-      {Array.from({ length: 6 }, (_, index) => (
+      {Array.from({ length: safeCount }, (_, index) => (
         <div
           key={index}
           aria-hidden="true"

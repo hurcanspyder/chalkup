@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -505,12 +507,23 @@ export async function getLearningCatalog(): Promise<LearningCatalog> {
     throw new Error("Supabase is configured but the server admin client is unavailable.");
   }
 
-  const { data: categoryRows, error: categoriesError } = await admin
-    .from("learning_categories")
-    .select("id, slug, name, description, display_order")
-    .eq("is_active", true)
-    .order("display_order")
-    .order("name");
+  const [
+    { data: categoryRows, error: categoriesError },
+    { data: skillRows, error: skillsError },
+  ] = await Promise.all([
+    admin
+      .from("learning_categories")
+      .select("id, slug, name, description, display_order")
+      .eq("is_active", true)
+      .order("display_order")
+      .order("name"),
+    admin
+      .from("learning_skills")
+      .select("id, category_id, slug, name, description, display_order")
+      .eq("is_active", true)
+      .order("display_order")
+      .order("name"),
+  ]);
 
   if (categoriesError) {
     if (
@@ -527,17 +540,6 @@ export async function getLearningCatalog(): Promise<LearningCatalog> {
     return { categories: [], status: "ready" };
   }
 
-  const { data: skillRows, error: skillsError } = await admin
-    .from("learning_skills")
-    .select("id, category_id, slug, name, description, display_order")
-    .eq("is_active", true)
-    .in(
-      "category_id",
-      categories.map((category) => category.id)
-    )
-    .order("display_order")
-    .order("name");
-
   if (skillsError) {
     if (skillsError.code === "PGRST205" || skillsError.code === "42P01") {
       return { categories: [], status: "migration-required" };
@@ -545,18 +547,32 @@ export async function getLearningCatalog(): Promise<LearningCatalog> {
     throw new Error(`Supabase learning skills query failed: ${skillsError.message}`);
   }
 
+  const activeSkills = skillRows ?? [];
   return {
     status: "ready",
     categories: categories.map((category) => ({
       ...category,
-      skills: (skillRows ?? []).filter((skill) => skill.category_id === category.id),
+      skills: activeSkills.filter((skill) => skill.category_id === category.id),
     })),
   };
 }
 
+const getCachedSupabaseLearningCatalog = unstable_cache(
+  getLearningCatalog,
+  ["public-learning-catalog"],
+  { revalidate: 60 }
+);
+
+export async function getCachedLearningCatalog(): Promise<LearningCatalog> {
+  if (!isSupabaseServerConfigured()) {
+    return getLearningCatalog();
+  }
+  return getCachedSupabaseLearningCatalog();
+}
+
 export const SHARED_USER_ID = DEMO_TUTOR_USER_ID;
 
-export async function getActiveUser(): Promise<UserProfile | null> {
+export const getActiveUser = cache(async (): Promise<UserProfile | null> => {
   if (isSupabaseServerConfigured()) {
     const supabase = await createSupabaseServerClient();
     if (!supabase) return null;
@@ -576,7 +592,7 @@ export async function getActiveUser(): Promise<UserProfile | null> {
 
     const { data: profile, error } = await admin
       .from("profiles")
-      .select("*")
+      .select("id, full_name, email, role, credits_balance, avatar_url, account_status, suspension_reason, created_at")
       .eq("id", authUser.id)
       .maybeSingle();
 
@@ -601,7 +617,7 @@ export async function getActiveUser(): Promise<UserProfile | null> {
   return found
     ? { ...found, credits_balance: roundToOneDecimal(found.credits_balance) }
     : null;
-}
+});
 
 export async function listStudentRequests(
   filters: {
@@ -622,7 +638,9 @@ export async function listStudentRequests(
     const admin = createSupabaseAdminClient()!;
     const { data: rows, error: requestsError } = await admin
       .from("student_requests")
-      .select("*")
+      .select(
+        "id, student_display_name, city, mode, subjects, headline, description, budget_amount, budget_frequency, unlock_cost, preferred_timings, level, status, created_at"
+      )
       .eq("status", "open")
       .order("created_at", { ascending: false });
     if (requestsError) {
@@ -781,7 +799,7 @@ export async function listStudentRequestPage(
   let query = admin
     .from("student_requests")
     .select(
-      "id, student_display_name, city, mode, subjects, headline, description, budget_amount, budget_frequency, unlock_cost, preferred_timings, level, status, created_at",
+      "id, student_display_name, city, mode, subjects, headline, description, budget_amount, budget_frequency, unlock_cost, preferred_timings, level, status, created_at, student_private_contacts(full_name, phone, email)",
       { count: "exact" }
     )
     .eq("status", "open")
@@ -826,25 +844,32 @@ export async function listStudentRequestPage(
   const { data: rows, count, error } = await query.range(start, start + safePageSize - 1);
   if (error) throw new Error(`Supabase paginated requirements query failed: ${error.message}`);
 
-  const requests = (rows ?? []).map((row) => ({
-    ...row,
-    budget_amount: Number(row.budget_amount),
-    unlock_cost: Number(row.unlock_cost),
-  }));
+  const contacts = new Map<string, { full_name: string; phone: string; email: string }>();
+  const requests: StudentRequestRow[] = (rows ?? []).map((row) => {
+    const { student_private_contacts: rawContact, ...rest } = row as typeof row & {
+      student_private_contacts?:
+        | { full_name: string; phone: string; email: string }
+        | { full_name: string; phone: string; email: string }[]
+        | null;
+    };
+    const embedded = Array.isArray(rawContact) ? rawContact[0] : rawContact;
+    if (embedded) {
+      contacts.set(row.id, embedded);
+    }
+    return {
+      ...rest,
+      budget_amount: Number(rest.budget_amount),
+      unlock_cost: Number(rest.unlock_cost),
+    };
+  });
   const ids = requests.map((request) => request.id);
-  const [unlocksResult, contactsResult] = await Promise.all([
+  const { data: unlocksData, error: unlocksError } =
     viewerUserId && ids.length > 0
-      ? admin.from("unlocked_contacts").select("request_id").eq("tutor_id", viewerUserId).in("request_id", ids)
-      : Promise.resolve({ data: [], error: null }),
-    ids.length > 0
-      ? admin.from("student_private_contacts").select("request_id, full_name, phone, email").in("request_id", ids)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (unlocksResult.error) throw new Error(`Supabase paginated unlock lookup failed: ${unlocksResult.error.message}`);
-  if (contactsResult.error) throw new Error(`Supabase paginated contact lookup failed: ${contactsResult.error.message}`);
+      ? await admin.from("unlocked_contacts").select("request_id").eq("tutor_id", viewerUserId).in("request_id", ids)
+      : { data: [], error: null };
+  if (unlocksError) throw new Error(`Supabase paginated unlock lookup failed: ${unlocksError.message}`);
 
-  const unlocked = new Set((unlocksResult.data ?? []).map((row) => row.request_id));
-  const contacts = new Map((contactsResult.data ?? []).map((contact) => [contact.request_id, contact]));
+  const unlocked = new Set((unlocksData ?? []).map((row) => row.request_id));
   return {
     requests: requests.map((request) =>
       toPublicStudentRequest(request, contacts.get(request.id), unlocked.has(request.id))
@@ -859,8 +884,50 @@ export async function getStudentRequestById(
   requestId: string,
   viewerUserId?: string | null
 ): Promise<StudentRequestPublic | null> {
-  const all = await listStudentRequests({}, viewerUserId);
-  return all.find((r) => r.id === requestId) ?? null;
+  if (!isSupabaseServerConfigured()) {
+    const all = await listStudentRequests({}, viewerUserId);
+    return all.find((r) => r.id === requestId) ?? null;
+  }
+
+  const admin = createSupabaseAdminClient()!;
+  const [{ data: row, error }, unlockResult] = await Promise.all([
+    admin
+      .from("student_requests")
+      .select(
+        "id, student_display_name, city, mode, subjects, headline, description, budget_amount, budget_frequency, unlock_cost, preferred_timings, level, status, created_at, student_private_contacts(full_name, phone, email)"
+      )
+      .eq("id", requestId)
+      .eq("status", "open")
+      .maybeSingle(),
+    viewerUserId
+      ? admin
+          .from("unlocked_contacts")
+          .select("request_id")
+          .eq("tutor_id", viewerUserId)
+          .eq("request_id", requestId)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  if (error) throw new Error(`Supabase student request lookup failed: ${error.message}`);
+  if (unlockResult.error) throw new Error(`Supabase unlock lookup failed: ${unlockResult.error.message}`);
+  if (!row) return null;
+
+  const { student_private_contacts: rawContact, ...rest } = row as typeof row & {
+    student_private_contacts?:
+      | { full_name: string; phone: string; email: string }
+      | { full_name: string; phone: string; email: string }[]
+      | null;
+  };
+  const contact = Array.isArray(rawContact) ? rawContact[0] : rawContact ?? undefined;
+  return toPublicStudentRequest(
+    {
+      ...rest,
+      budget_amount: Number(rest.budget_amount),
+      unlock_cost: Number(rest.unlock_cost),
+    },
+    contact,
+    Boolean(unlockResult.data)
+  );
 }
 
 export async function createStudentRequirement(input: {
@@ -1166,7 +1233,9 @@ export async function listCreditTransactions(
     const admin = createSupabaseAdminClient()!;
     const { data, error } = await admin
       .from("credit_transactions")
-      .select("*")
+      .select(
+        "id, user_id, type, amount_credits, amount_inr, pack_name, description, razorpay_order_id, razorpay_payment_id, status, created_at"
+      )
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(30);
@@ -1193,7 +1262,9 @@ export async function getLearnerDashboardData(
     const admin = createSupabaseAdminClient()!;
     const { data: requestRows, error: requestsError } = await admin
       .from("student_requests")
-      .select("*")
+      .select(
+        "id, student_display_name, city, mode, subjects, headline, description, budget_amount, budget_frequency, unlock_cost, preferred_timings, level, status, contact_preferences, created_at"
+      )
       .eq("learner_user_id", learnerUserId)
       .order("created_at", { ascending: false })
       .limit(100);
@@ -1532,7 +1603,7 @@ export async function getInstructorDashboardData(
     ] = await Promise.all([
       admin
         .from("requirement_responses")
-        .select("*")
+        .select("id, requirement_id, instructor_profile_id, message, status, created_at, updated_at")
         .eq("instructor_profile_id", profile.id)
         .order("created_at", { ascending: false })
         .limit(100),
@@ -1544,7 +1615,7 @@ export async function getInstructorDashboardData(
         .limit(100),
       admin
         .from("tutor_inquiries")
-        .select("*")
+        .select("id, tutor_id, student_name, student_email, student_phone, preferred_mode, message, created_at")
         .eq("tutor_id", profile.id)
         .order("created_at", { ascending: false })
         .limit(50),
@@ -1925,6 +1996,69 @@ export async function reportLead(input: {
   });
 }
 
+const PUBLIC_TUTOR_SELECT =
+  "id, slug, full_name, headline, bio, education, subjects, hourly_fee, teaching_mode, city, availability, years_experience, rating, reviews_count, verified, avatar_url, languages, state, service_areas, category_details, pricing_unit, session_duration_minutes, created_at, updated_at";
+
+async function enrichPublicTutors(
+  admin: NonNullable<ReturnType<typeof createSupabaseAdminClient>>,
+  profiles: (PublicTutorProfile | TutorProfile)[],
+  options: { sort?: boolean } = {}
+): Promise<PublicTutorProfile[]> {
+  if (profiles.length === 0) return [];
+  const profileIds = profiles.map((profile) => profile.id);
+  const [{ data: reviewRows, error: reviewError }, { data: verificationRows, error: verificationError }] =
+    await Promise.all([
+      admin
+        .from("tutor_reviews")
+        .select("tutor_id, rating")
+        .eq("moderation_status", "approved")
+        .in("tutor_id", profileIds),
+      admin
+        .from("instructor_verifications")
+        .select("instructor_profile_id, verification_type, status")
+        .eq("status", "verified")
+        .in("instructor_profile_id", profileIds),
+    ]);
+  if (reviewError) throw new Error(`Supabase instructor reviews query failed: ${reviewError.message}`);
+  if (verificationError) throw new Error(`Supabase instructor verifications query failed: ${verificationError.message}`);
+
+  const reviewTotals = new Map<string, { count: number; total: number }>();
+  for (const review of reviewRows ?? []) {
+    const current = reviewTotals.get(review.tutor_id) ?? { count: 0, total: 0 };
+    current.count += 1;
+    current.total += review.rating;
+    reviewTotals.set(review.tutor_id, current);
+  }
+  const verifications = new Map<string, NonNullable<TutorProfile["verification_statuses"]>>();
+  for (const verification of verificationRows ?? []) {
+    const current = verifications.get(verification.instructor_profile_id) ?? [];
+    current.push({
+      verification_type: verification.verification_type,
+      status: verification.status,
+    });
+    verifications.set(verification.instructor_profile_id, current);
+  }
+
+  const enriched = profiles.map((profile) => {
+    const totals = reviewTotals.get(profile.id);
+    return toPublicTutorProfile({
+      ...profile,
+      rating: totals ? totals.total / totals.count : 0,
+      reviews_count: totals?.count ?? 0,
+      verification_statuses: verifications.get(profile.id) ?? [],
+    });
+  });
+
+  if (options.sort !== false) {
+    enriched.sort(
+      (a, b) =>
+        (b.verification_statuses?.length ?? 0) - (a.verification_statuses?.length ?? 0) ||
+        b.rating - a.rating
+    );
+  }
+  return enriched;
+}
+
 export async function listTutors(
   filters: {
     subject?: string;
@@ -1937,113 +2071,62 @@ export async function listTutors(
     query?: string;
   } = {}
 ): Promise<PublicTutorProfile[]> {
-  let tutors: TutorProfile[] = [];
+  let tutors: PublicTutorProfile[] = [];
 
   if (isSupabaseServerConfigured()) {
     const admin = createSupabaseAdminClient()!;
-    const { data, error } = await admin
+    const { data: joinedRows, error: joinedError } = await admin
       .from("tutor_profiles")
-      .select("*")
+      .select(`${PUBLIC_TUTOR_SELECT}, profiles!tutor_profiles_user_id_fkey!inner(account_status)`)
+      .eq("profiles.account_status", "active")
       .order("created_at", { ascending: false });
-    if (error) {
-      throw new Error(`Supabase tutor profiles query failed: ${error.message}`);
-    }
-    tutors = (data ?? []).map((t) => ({
-      ...t,
-      hourly_fee: Number(t.hourly_fee),
-      rating: Number(t.rating),
-    }));
-    if (tutors.length > 0) {
-      const { data: accounts, error: accountError } = await admin
-        .from("profiles")
-        .select("id, account_status")
-        .in("id", tutors.map((tutor) => tutor.user_id));
-      if (accountError && !isMissingMarketplaceMigration(accountError)) {
-        throw new Error(`Supabase instructor account status query failed: ${accountError.message}`);
-      }
-      if (!accountError) {
-        const activeUserIds = new Set(
-          (accounts ?? [])
-            .filter((account) => account.account_status === "active")
-            .map((account) => account.id)
-        );
-        tutors = tutors.filter((tutor) => activeUserIds.has(tutor.user_id));
-      }
-    }
-    if (tutors.length > 0) {
-      const { data: reviewRows, error: reviewError } = await admin
-        .from("tutor_reviews")
-        .select("tutor_id, rating")
-        .eq("moderation_status", "approved")
-        .in(
-          "tutor_id",
-          tutors.map((tutor) => tutor.id)
-        );
-      if (reviewError) {
-        throw new Error(`Supabase approved tutor reviews query failed: ${reviewError.message}`);
-      }
 
-      const reviewTotals = new Map<string, { count: number; total: number }>();
-      for (const review of reviewRows ?? []) {
-        const total = reviewTotals.get(review.tutor_id) ?? { count: 0, total: 0 };
-        total.count += 1;
-        total.total += review.rating;
-        reviewTotals.set(review.tutor_id, total);
+    if (joinedError && isMissingMarketplaceMigration(joinedError)) {
+      const { data: legacyRows, error: legacyError } = await admin
+        .from("tutor_profiles")
+        .select(PUBLIC_TUTOR_SELECT)
+        .order("created_at", { ascending: false });
+      if (legacyError) {
+        throw new Error(`Supabase tutor profiles query failed: ${legacyError.message}`);
       }
-      tutors = tutors.map((tutor) => {
-        const total = reviewTotals.get(tutor.id);
+      const normalized = (legacyRows ?? []).map((t) => ({
+        ...t,
+        hourly_fee: Number(t.hourly_fee),
+        rating: Number(t.rating),
+      }));
+      tutors = await enrichPublicTutors(admin, normalized);
+    } else if (joinedError) {
+      throw new Error(`Supabase tutor profiles query failed: ${joinedError.message}`);
+    } else {
+      const normalized = (joinedRows ?? []).map((row) => {
+        const { profiles: accountProfile, ...tutor } = row;
+        void accountProfile;
         return {
           ...tutor,
-          rating: total ? total.total / total.count : 0,
-          reviews_count: total?.count ?? 0,
+          hourly_fee: Number(tutor.hourly_fee),
+          rating: Number(tutor.rating),
         };
       });
+      tutors = await enrichPublicTutors(admin, normalized);
     }
   } else {
     const db = await readLocalDb();
-    tutors = db.tutor_profiles.map((tutor) => ({
-      ...tutor,
-      rating: 0,
-      reviews_count: 0,
-      verified: false,
-      verification_statuses: [],
-    }));
-  }
-
-  if (isSupabaseServerConfigured() && tutors.length > 0) {
-    const admin = createSupabaseAdminClient()!;
-    const { data: verificationRows, error: verificationError } = await admin
-      .from("instructor_verifications")
-      .select("instructor_profile_id, verification_type, status")
-      .eq("status", "verified")
-      .in(
-        "instructor_profile_id",
-        tutors.map((tutor) => tutor.id)
+    tutors = db.tutor_profiles
+      .map((tutor) =>
+        toPublicTutorProfile({
+          ...tutor,
+          rating: 0,
+          reviews_count: 0,
+          verified: false,
+          verification_statuses: [],
+        })
+      )
+      .sort(
+        (a, b) =>
+          (b.verification_statuses?.length ?? 0) - (a.verification_statuses?.length ?? 0) ||
+          b.rating - a.rating
       );
-    if (verificationError) {
-      throw new Error(`Supabase instructor verifications query failed: ${verificationError.message}`);
-    }
-
-    const verificationsByTutor = new Map<string, NonNullable<TutorProfile["verification_statuses"]>>();
-    for (const verification of verificationRows ?? []) {
-      const current = verificationsByTutor.get(verification.instructor_profile_id) ?? [];
-      current.push({
-        verification_type: verification.verification_type,
-        status: verification.status,
-      });
-      verificationsByTutor.set(verification.instructor_profile_id, current);
-    }
-    tutors = tutors.map((tutor) => ({
-      ...tutor,
-      verification_statuses: verificationsByTutor.get(tutor.id) ?? [],
-    }));
   }
-
-  tutors.sort(
-    (a, b) =>
-      (b.verification_statuses?.length ?? 0) - (a.verification_statuses?.length ?? 0) ||
-      b.rating - a.rating
-  );
 
   const q = filters.query?.trim().toLowerCase() ?? "";
   const subj = filters.subject?.trim().toLowerCase() ?? "";
@@ -2052,8 +2135,7 @@ export async function listTutors(
   const city = filters.city?.trim().toLowerCase() ?? "";
   const cityNames = new Set((filters.cityNames ?? []).map(normalizeCityName));
 
-  return tutors
-    .filter((t) => {
+  return tutors.filter((t) => {
     if (subjectNames.size > 0) {
       if (!t.subjects.some((subject) => subjectNames.has(normalizeSubjectName(subject)))) return false;
     }
@@ -2084,9 +2166,8 @@ export async function listTutors(
         .toLowerCase();
       if (!hay.includes(q)) return false;
     }
-      return true;
-    })
-    .map(toPublicTutorProfile);
+    return true;
+  });
 }
 
 export async function listTutorsForSubject(
@@ -2158,7 +2239,7 @@ export async function listTutorPage(
   let query = admin
     .from("tutor_profiles")
     .select(
-      "id, slug, full_name, headline, bio, education, subjects, hourly_fee, teaching_mode, city, availability, years_experience, rating, reviews_count, verified, avatar_url, languages, state, service_areas, category_details, pricing_unit, session_duration_minutes, created_at, updated_at, profiles!tutor_profiles_user_id_fkey!inner(account_status)",
+      `${PUBLIC_TUTOR_SELECT}, profiles!tutor_profiles_user_id_fkey!inner(account_status)`,
       { count: "exact" }
     )
     .eq("profiles.account_status", "active")
@@ -2205,56 +2286,7 @@ export async function listTutorPage(
       rating: Number(tutor.rating),
     };
   });
-  const profileIds = profiles.map((profile) => profile.id);
-  if (profileIds.length === 0) {
-    return { tutors: [], total: count ?? 0, page: safePage, page_size: safePageSize };
-  }
-
-  const [{ data: reviewRows, error: reviewError }, { data: verificationRows, error: verificationError }] =
-    await Promise.all([
-      admin
-        .from("tutor_reviews")
-        .select("tutor_id, rating")
-        .eq("moderation_status", "approved")
-        .in("tutor_id", profileIds),
-      admin
-        .from("instructor_verifications")
-        .select("instructor_profile_id, verification_type, status")
-        .eq("status", "verified")
-        .in("instructor_profile_id", profileIds),
-    ]);
-  if (reviewError) throw new Error(`Supabase paginated instructor reviews query failed: ${reviewError.message}`);
-  if (verificationError) throw new Error(`Supabase paginated instructor verification query failed: ${verificationError.message}`);
-
-  const reviewTotals = new Map<string, { count: number; total: number }>();
-  for (const review of reviewRows ?? []) {
-    const current = reviewTotals.get(review.tutor_id) ?? { count: 0, total: 0 };
-    current.count += 1;
-    current.total += review.rating;
-    reviewTotals.set(review.tutor_id, current);
-  }
-  const verifications = new Map<string, NonNullable<TutorProfile["verification_statuses"]>>();
-  for (const verification of verificationRows ?? []) {
-    const current = verifications.get(verification.instructor_profile_id) ?? [];
-    current.push({
-      verification_type: verification.verification_type,
-      status: verification.status,
-    });
-    verifications.set(verification.instructor_profile_id, current);
-  }
-  const tutors = profiles.map((profile) => {
-    const totals = reviewTotals.get(profile.id);
-    return toPublicTutorProfile({
-      ...profile,
-      rating: totals ? totals.total / totals.count : 0,
-      reviews_count: totals?.count ?? 0,
-      verification_statuses: verifications.get(profile.id) ?? [],
-    });
-  }).sort(
-    (a, b) =>
-      (b.verification_statuses?.length ?? 0) - (a.verification_statuses?.length ?? 0) ||
-      b.rating - a.rating
-  );
+  const tutors = await enrichPublicTutors(admin, profiles);
   return {
     tutors,
     total: count ?? 0,
@@ -2264,8 +2296,9 @@ export async function listTutorPage(
 }
 
 export async function listFeaturedTutors(): Promise<PublicTutorProfile[]> {
-  const tutors = await listTutors();
-  if (!isSupabaseServerConfigured()) return tutors.slice(0, 6);
+  if (!isSupabaseServerConfigured()) {
+    return (await listTutorPage({}, 1, 6)).tutors;
+  }
 
   const admin = createSupabaseAdminClient()!;
   const now = new Date().toISOString();
@@ -2279,58 +2312,92 @@ export async function listFeaturedTutors(): Promise<PublicTutorProfile[]> {
   if (error && !isMissingMarketplaceMigration(error)) {
     throw new Error(`Supabase featured instructors query failed: ${error.message}`);
   }
-  if (error) return tutors.slice(0, 6);
-  if (!featuredRows?.length) return tutors.slice(0, 6);
-  const tutorById = new Map(tutors.map((tutor) => [tutor.id, tutor]));
-  const featuredTutors = featuredRows
+  if (error || !featuredRows?.length) {
+    return (await listTutorPage({}, 1, 6)).tutors;
+  }
+
+  const featuredIds = featuredRows.map((row) => row.instructor_profile_id);
+  const { data: profileRows, error: profilesError } = await admin
+    .from("tutor_profiles")
+    .select(`${PUBLIC_TUTOR_SELECT}, profiles!tutor_profiles_user_id_fkey!inner(account_status)`)
+    .eq("profiles.account_status", "active")
+    .in("id", featuredIds);
+  if (profilesError) {
+    throw new Error(`Supabase featured tutor profiles query failed: ${profilesError.message}`);
+  }
+
+  const normalized = (profileRows ?? []).map((row) => {
+    const { profiles: accountProfile, ...tutor } = row;
+    void accountProfile;
+    return {
+      ...tutor,
+      hourly_fee: Number(tutor.hourly_fee),
+      rating: Number(tutor.rating),
+    };
+  });
+  const enriched = await enrichPublicTutors(admin, normalized, { sort: false });
+  const tutorById = new Map(enriched.map((tutor) => [tutor.id, tutor]));
+  const orderedFeatured = featuredRows
     .map((row) => tutorById.get(row.instructor_profile_id))
     .filter((tutor): tutor is PublicTutorProfile => Boolean(tutor));
-  return featuredTutors.length > 0 ? featuredTutors : tutors.slice(0, 6);
+  return orderedFeatured.length > 0 ? orderedFeatured : (await listTutorPage({}, 1, 6)).tutors;
 }
 
 export async function getTutorBySlug(slug: string): Promise<PublicTutorProfile | null> {
   if (isSupabaseServerConfigured()) {
     const admin = createSupabaseAdminClient()!;
-    const { data: tutor, error: tutorError } = await admin
+    let tutorRow: (PublicTutorProfile & { hourly_fee: number | string }) | null = null;
+    const { data: joinedTutor, error: joinedError } = await admin
       .from("tutor_profiles")
-      .select("*")
+      .select(`${PUBLIC_TUTOR_SELECT}, profiles!tutor_profiles_user_id_fkey!inner(account_status)`)
       .eq("slug", slug)
+      .eq("profiles.account_status", "active")
       .maybeSingle();
-    if (tutorError) {
-      throw new Error(`Supabase tutor lookup failed: ${tutorError.message}`);
-    }
-    if (!tutor) return null;
-    const { data: account, error: accountError } = await admin
-      .from("profiles")
-      .select("account_status")
-      .eq("id", tutor.user_id)
-      .maybeSingle();
-    if (accountError && !isMissingMarketplaceMigration(accountError)) {
-      throw new Error(`Supabase instructor account status lookup failed: ${accountError.message}`);
-    }
-    if (!accountError && account?.account_status !== "active") return null;
 
-    const { data: reviews, error: reviewsError } = await admin
-      .from("tutor_reviews")
-      .select("*")
-      .eq("tutor_id", tutor.id)
-      .eq("moderation_status", "approved")
-      .order("created_at", { ascending: false });
+    if (joinedError && isMissingMarketplaceMigration(joinedError)) {
+      const { data: legacyTutor, error: legacyError } = await admin
+        .from("tutor_profiles")
+        .select(PUBLIC_TUTOR_SELECT)
+        .eq("slug", slug)
+        .maybeSingle();
+      if (legacyError) {
+        throw new Error(`Supabase tutor lookup failed: ${legacyError.message}`);
+      }
+      tutorRow = legacyTutor;
+    } else if (joinedError) {
+      throw new Error(`Supabase tutor lookup failed: ${joinedError.message}`);
+    } else if (joinedTutor) {
+      const { profiles: accountProfile, ...rest } = joinedTutor;
+      void accountProfile;
+      tutorRow = rest;
+    }
+
+    if (!tutorRow) return null;
+
+    const [
+      { data: reviews, error: reviewsError },
+      { data: verificationRows, error: verificationError },
+      { data: portfolioRows, error: portfolioError },
+    ] = await Promise.all([
+      admin
+        .from("tutor_reviews")
+        .select("id, tutor_id, reviewer_name, reviewer_context, rating, comment, created_at")
+        .eq("tutor_id", tutorRow.id)
+        .eq("moderation_status", "approved")
+        .order("created_at", { ascending: false }),
+      admin
+        .from("instructor_verifications")
+        .select("verification_type, status")
+        .eq("instructor_profile_id", tutorRow.id),
+      admin
+        .from("instructor_portfolio_items")
+        .select("id, media_type, external_url, caption")
+        .eq("instructor_profile_id", tutorRow.id)
+        .order("display_order"),
+    ]);
     if (reviewsError) {
       throw new Error(`Supabase tutor reviews query failed: ${reviewsError.message}`);
     }
-    const [{ data: verificationRows, error: verificationError }, { data: portfolioRows, error: portfolioError }] =
-      await Promise.all([
-        admin
-          .from("instructor_verifications")
-          .select("verification_type, status")
-          .eq("instructor_profile_id", tutor.id),
-        admin
-          .from("instructor_portfolio_items")
-          .select("id, media_type, external_url, caption")
-          .eq("instructor_profile_id", tutor.id)
-          .order("display_order"),
-      ]);
     if (verificationError) {
       throw new Error(`Supabase instructor verifications query failed: ${verificationError.message}`);
     }
@@ -2339,8 +2406,8 @@ export async function getTutorBySlug(slug: string): Promise<PublicTutorProfile |
     }
 
     return toPublicTutorProfile({
-      ...tutor,
-      hourly_fee: Number(tutor.hourly_fee),
+      ...tutorRow,
+      hourly_fee: Number(tutorRow.hourly_fee),
       rating:
         reviews && reviews.length > 0
           ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
@@ -2349,7 +2416,7 @@ export async function getTutorBySlug(slug: string): Promise<PublicTutorProfile |
       reviews: reviews ?? [],
       verification_statuses: verificationRows ?? [],
       portfolio_items: portfolioRows ?? [],
-    } as TutorProfile);
+    });
   }
 
   const db = await readLocalDb();
@@ -2370,7 +2437,7 @@ export async function getTutorByUserId(userId: string): Promise<TutorProfile | n
     const admin = createSupabaseAdminClient()!;
     const { data: tutor, error } = await admin
       .from("tutor_profiles")
-      .select("*")
+      .select(`${PUBLIC_TUTOR_SELECT}, user_id, pincode`)
       .eq("user_id", userId)
       .maybeSingle();
     if (error) {
